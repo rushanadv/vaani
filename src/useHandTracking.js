@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPoseFilter } from './practiceTracking.js'
 import { resolveHands } from './handIdentity.js'
 import { createMainInference, createWorkerInference } from './handInference.js'
 const CAMERA_SETTINGS = {
   audio: false,
-  video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+  video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
 }
 const FPS_SAMPLE_MS = 500
 
@@ -45,6 +46,8 @@ export function useHandTracking(videoRef, request, onFrame) {
   useEffect(() => {
     if (!request) return
     const video = videoRef.current
+    const filter = createPoseFilter()
+    let routed = {}
     let cancelled = false
     let stream = null
     let inference = null
@@ -75,6 +78,7 @@ export function useHandTracking(videoRef, request, onFrame) {
       inference = null
       handsRef.current = {}
       metricsRef.current.inference = {}
+      metricsRef.current.latency = {}
       metricsRef.current.mode = null
       metricsRef.current.raw = []
     }
@@ -95,8 +99,10 @@ export function useHandTracking(videoRef, request, onFrame) {
         const { result, inferenceMs } = await inference.detect(video, now)
         if (abort.signal.aborted) return
         const receivedMs = performance.now()
-        metricsRef.current.raw = result.landmarks.map((_, i) => result.handedness[i]?.[0]?.categoryName ?? '?')
-        handsRef.current = resolveHands(result, handsRef.current, now, receivedMs)
+        metricsRef.current.raw = result.landmarks.map((_, i) => result.handedness[i]?.[0] ? `${result.handedness[i][0].categoryName} ${Math.round(result.handedness[i][0].score * 100)}%` : '?')
+        routed = resolveHands(result, routed, now, receivedMs)
+        handsRef.current = filter(routed)
+        recordRate(metricsRef.current.latency ??= {}, receivedMs, receivedMs - now)
         recordRate(metricsRef.current.inference, performance.now(), inferenceMs)
         frameListener.current?.(handsRef.current, now)
 
