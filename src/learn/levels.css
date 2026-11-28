@@ -75,8 +75,10 @@
   background: linear-gradient(#88d798, #42ae63); color: #143e2a; border-color: #3d945b;
   box-shadow: 0 6px 0 #398450, inset 0 3px 0 #d3f5d59c, 0 12px 24px #248d4a38;
 }
-.level-disc[data-status=available] { animation: node-bob 2.6s ease-in-out infinite; box-shadow: 0 6px 0 #398450, inset 0 3px 0 #d3f5d59c, 0 0 26px #48ac687f; }
+.level-disc[data-status=available] { box-shadow: 0 6px 0 #398450, inset 0 3px 0 #d3f5d59c, 0 0 26px #48ac687f; }
 .level-disc[data-status=completed] { background: linear-gradient(#80bd91, #4ea474); }
+.level-disc-glyph { display: grid; place-items: center; }
+.level-disc[data-status=available] .level-disc-glyph { animation: node-bob 2.6s ease-in-out infinite; }
 @keyframes node-bob { 50% { transform: translateY(-4px); } }
 .level-caption {
   position: absolute; left: var(--spot); top: 102px; translate: -50% 0; white-space: nowrap; padding: 1px 6px;
@@ -142,5 +144,19 @@
   .learn-nav nav a { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .level-disc, .ring-fill { animation: none !important; transition: none !important; }
+  .level-disc-glyph, .ring-fill { animation: none !important; transition: none !important; }
 }
+
+.sign-demonstration { margin: 14px 0; }
+.sign-name { display: block; margin-bottom: 7px; }
+.sign-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sign-panes figure { min-width: 0; margin: 0; }
+.sign-panes figcaption { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.sign-panes .sign-preview, .sign-replay, .sign-replay-status {
+  display: block; width: 100%; min-height: 0; aspect-ratio: 5 / 4; margin: 0;
+  border-radius: 12px; overflow: hidden;
+}
+.sign-panes video { object-fit: contain; background: #183c34; }
+.sign-replay-status { display: grid; place-items: center; padding: 8px; color: var(--ink); background: #e0f0e8; font-size: 12px; text-align: center; }
+.sign-credits { width: min(calc(100% - 32px), 720px); margin: 24px auto 0; padding-bottom: 12px; color: #386858; font-size: 12px; line-height: 1.5; }
+.sign-credits a { color: inherit; text-underline-offset: 2px; }

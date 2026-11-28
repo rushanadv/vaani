@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { generateExercises, levels, signs } from '../data/curriculum.js'
 import { useProgress } from '../state/progress.js'
-import { CountUp, Ring, Stars } from './LevelMap.jsx'
+import { CountUp, Ring } from './LevelMap.jsx'
+import SignPreview, { SignCredits } from './SignPreview.jsx'
 
 const SPEED_SECONDS_PER_SIGN = 6
 const instructions = {
@@ -18,15 +19,6 @@ function newRun(level) {
     queue: generateExercises(level, useProgress.getState().signs),
     index: 0, speedIndex: 0, answered: 0, correct: 0, xp: 0,
   }
-}
-
-function SignPreview({ sign, showName }) {
-  if (sign.videoUrl) return <video className="sign-preview" key={sign.videoUrl} src={sign.videoUrl} controls muted playsInline />
-  return <div className="sign-preview">
-    <span aria-hidden="true">✦</span>
-    {showName && <strong>{sign.name}</strong>}
-    <small>Placeholder sign video</small>
-  </div>
 }
 
 function SpeedClock({ total, existing, active, saveTime, expire }) {
@@ -184,7 +176,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
             existing={run.speedRemaining} active={!feedback} saveTime={saveSpeedTime} expire={expire} />}
         </div>
         <h1>{instructions[exercise.type]}</h1>
-        {['watch', 'copy', 'recognize'].includes(exercise.type) && <SignPreview sign={sign} showName={!sign.videoUrl || exercise.type !== 'recognize'} />}
+        {['watch', 'copy', 'recognize'].includes(exercise.type) && <SignPreview key={signId} sign={sign} showName={!sign.videoUrl || exercise.type !== 'recognize'} />}
         {['recall', 'speed'].includes(exercise.type) && <p className="exercise-word">{sign.name}</p>}
         {isSpeed && <p className="exercise-detail">Sign {run.speedIndex + 1} of {exercise.signIds.length}</p>}
         {exercise.type === 'recognize' && <div className="answer-grid">
@@ -196,7 +188,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
         </div>}
         {exercise.type === 'watch' && <button className="learn-primary" onClick={advance}>Continue</button>}
         {['copy', 'recall', 'speed'].includes(exercise.type) && !feedback && <>
-          <p className="exercise-detail">Placeholder sign. Check your own attempt.</p>
+          <p className="exercise-detail">Check your own attempt.</p>
           <div className="player-actions">
             <button className="learn-secondary" onClick={() => answer(false)}>Try again</button>
             <button className="learn-primary" onClick={() => answer(true)}>Pass</button>
@@ -210,5 +202,6 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
         </div>}
         <button className="practice-link" onClick={() => leave(() => onPractice(level.id))}>Webcam practice</button>
       </section>}
+    <SignCredits />
   </main>
 }

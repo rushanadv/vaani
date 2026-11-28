@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, useEffect } from 'react'
 import { animate, motion, useReducedMotion, useScroll } from 'framer-motion'
 import { course, levels, signs } from '../data/curriculum.js'
+import { SignCredits } from './SignPreview.jsx'
 import { useProgress } from '../state/progress.js'
 
 const icons = {
@@ -70,7 +71,7 @@ function ChapterPath({ chapter, statuses, onSelect, current, focus }) {
   const track = useRef(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: track, offset: ['start end', 'end 65%'] })
-  const sequence = [...chapter.levels, chapter.checkpoint]
+  const sequence = chapter.levels
   const center = index => index % 2 ? 277 : 143
   return <section className="learn-chapter" style={{ '--accent': chapter.accent }} aria-labelledby={chapter.id}>
     <div className="chapter-banner">
@@ -95,10 +96,10 @@ function ChapterPath({ chapter, statuses, onSelect, current, focus }) {
           <button className="level-disc" id={`node-${level.id}`} ref={level.id === current ? focus : undefined}
             data-status={status.status} data-type={level.type} aria-current={level.id === current ? 'step' : undefined}
             aria-label={`${level.title}, ${status.status}`} onClick={() => onSelect(level)}>
-            <DiscIcon level={level} locked={status.status === 'locked'} chapter={chapter} />
+            <span className="level-disc-glyph"><DiscIcon level={level} locked={status.status === 'locked'} chapter={chapter} /></span>
             {status.status === 'completed' && <Stars count={status.bestStars} />}
           </button>
-          <span className="level-caption">{level.type === 'learn' ? `Level ${index + 1}` : level.type === 'review' ? 'Review' : 'Checkpoint'}</span>
+          <span className="level-caption">{level.type === 'learn' ? `Level ${levels.indexOf(level) + 1}` : level.type === 'review' ? 'Review' : `Level ${levels.indexOf(level) + 1} · Checkpoint`}</span>
         </div>
       })}
     </div>
@@ -157,6 +158,7 @@ export default function LevelMap({ go, scrollPosition, saveScroll, sessions }) {
       {course.chapters.map(chapter => <ChapterPath key={chapter.id} chapter={chapter} statuses={statuses}
         current={current} focus={currentNode} onSelect={setSelected} />)}
     </div>
+    <SignCredits />
     {selected && <LevelCard level={selected} status={statuses[selected.id]} onClose={() => setSelected(null)}
       resumable={Boolean(sessions.current[selected.id])} onStart={id => open(`/level/${id}`)} />}
   </main>

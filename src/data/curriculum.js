@@ -1,17 +1,15 @@
-const definitions = [
-  { id: 'hello', title: 'Hello!', subtitle: 'Greetings', accent: '#3fae5a', icon: 'wave',
-    groups: [['Hello', 'Goodbye', 'Please'], ['Thank you', 'Sorry', 'Nice to meet you']] },
-  { id: 'numbers', title: 'Numbers 1–10', subtitle: 'Counting', accent: '#408fa7', icon: 'numbers',
-    groups: [['One', 'Two', 'Three'], ['Four', 'Five', 'Six'], ['Seven', 'Eight', 'Nine', 'Ten']] },
-  { id: 'family', title: 'Family', subtitle: 'People close to you', accent: '#9274b2', icon: 'people',
-    groups: [['Mother', 'Father', 'Sibling'], ['Grandmother', 'Grandfather', 'Friend']] },
-  { id: 'feelings', title: 'Feelings', subtitle: 'How you feel', accent: '#b77936', icon: 'heart',
-    groups: [['Happy', 'Sad', 'Tired'], ['Excited', 'Worried', 'Calm']] },
-]
+const vocabulary = {
+  hello: 'Hello', thank_you: 'Thank you', good: 'Good', bad: 'Bad',
+  happy: 'Happy', sad: 'Sad', sick: 'Sick',
+  mother: 'Mother', father: 'Father', brother: 'Brother', sister: 'Sister',
+  family: 'Family', baby: 'Baby', friend: 'Friend', house: 'House',
+}
 
-const slug = name => name.toLowerCase().replace(/\s+/g, '-')
-export const signs = Object.fromEntries(definitions.flatMap(({ id, groups }) =>
-  groups.flat().map(name => [`${id}-${slug(name)}`, { name, videoUrl: null, dataUrl: null }])))
+const assets = `${import.meta.env?.BASE_URL ?? '/'}signs`
+export const signs = Object.fromEntries(Object.entries(vocabulary).map(([id, name]) => [id, {
+  name, videoUrl: `${assets}/videos/${id}.mp4`, posterUrl: `${assets}/posters/${id}.jpg`,
+  dataUrl: `${assets}/data/${id}.json`,
+}]))
 
 function shuffle(items) {
   const list = [...items]
@@ -28,10 +26,18 @@ export function generateExercises(level, history = {}) {
     ? { type, signId, options: shuffle([signId, ...shuffle(Object.keys(signs).filter(id => id !== signId)).slice(0, 3)]) }
     : { type, signId }
 
-  if (type === 'learn') return [
-    ...signIds.flatMap(id => [exercise('watch', id), exercise('copy', id)]),
-    ...signIds.flatMap(id => [exercise('recognize', id), exercise('recall', id)]),
-  ]
+  if (type === 'learn' || level.newSignIds) {
+    const newSigns = level.newSignIds ?? signIds
+    const introduction = newSigns.flatMap(id => [exercise('watch', id), exercise('copy', id)])
+    const practice = newSigns.flatMap(id => [exercise('recognize', id), exercise('recall', id)])
+    if (type === 'checkpoint') return [
+      ...introduction, ...practice,
+      ...shuffle(signIds).map(id => exercise('recall', id)), { type: 'speed', signIds: shuffle(signIds) },
+    ]
+    const review = shuffle(level.reviewSignIds ?? [])
+    return [...introduction, ...practice,
+      ...review.map((id, index) => exercise(index % 2 ? 'recall' : 'recognize', id))]
+  }
 
   const mixed = shuffle(signIds)
   const sprint = { type: 'speed', signIds: shuffle(signIds) }
@@ -49,22 +55,30 @@ export function generateExercises(level, history = {}) {
   ]
 }
 
-function makeLevel(id, title, type, signIds) {
-  const level = { id, title, type, signIds }
-  return { ...level, exercises: generateExercises(level) }
-}
+const greetings = ['hello', 'thank_you', 'good', 'bad']
+
+const curriculum = [
+  { id: 'say-hello', title: 'Say Hello', subtitle: 'Greetings and feelings', accent: '#3fae5a', icon: 'wave',
+    levels: [
+      { id: 'say-hello-1', title: 'First greetings', type: 'learn', signIds: greetings },
+      { id: 'say-hello-2', title: 'How are you?', type: 'learn', signIds: ['happy', 'sad', 'sick', ...greetings],
+        newSignIds: ['happy', 'sad', 'sick'], reviewSignIds: greetings },
+    ] },
+  { id: 'family', title: 'Family', subtitle: 'People and home', accent: '#9274b2', icon: 'people',
+    levels: [
+      { id: 'include-family-3', title: 'Meet the family', type: 'learn', signIds: ['mother', 'father', 'brother', 'sister'] },
+      { id: 'include-family-4', title: 'Family finale', type: 'checkpoint', signIds: Object.keys(signs),
+        newSignIds: ['family', 'baby', 'friend', 'house'] },
+    ] },
+]
 
 export const course = {
   id: 'sign-language',
-  title: 'Sign language',
-  chapters: definitions.map(({ id, title, subtitle, accent, icon, groups }) => {
-    const allSigns = groups.flat().map(name => `${id}-${slug(name)}`)
-    const levels = groups.map((group, i) => makeLevel(`${id}-${i + 1}`,
-      group.join(' · '), 'learn', group.map(name => `${id}-${slug(name)}`)))
-    levels.push(makeLevel(`${id}-review`, `${subtitle} review`, 'review', allSigns))
-    return { id, title, subtitle, accent, icon, levels,
-      checkpoint: makeLevel(`${id}-checkpoint`, `${title} checkpoint`, 'checkpoint', allSigns) }
-  }),
+  title: 'Indian Sign Language',
+  chapters: curriculum.map(chapter => ({
+    ...chapter,
+    levels: chapter.levels.map(level => ({ ...level, exercises: generateExercises(level) })),
+  })),
 }
 
-export const levels = course.chapters.flatMap(chapter => [...chapter.levels, chapter.checkpoint])
+export const levels = course.chapters.flatMap(chapter => chapter.levels)

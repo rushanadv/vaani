@@ -64,6 +64,10 @@ export function createTrackedHand(rig, material, pose) {
       if (pose) pose.display(delta)
       else updateHandRig(rig, track.worldLandmarks, delta)
     },
+    showRecordedPose(landmarks) {
+      setHandOpacity(material, landmarks ? 1 : 0)
+      if (landmarks) updateHandRig(rig, landmarks, 1)
+    },
     applyFixture(landmarks) {
       if (pose) pose.fixture(landmarks)
       else updateHandRig(rig, landmarks, 1)
