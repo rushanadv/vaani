@@ -1,0 +1,144 @@
+Meshes
+  Object_6 (SkinnedMesh, 1942 vertices)
+
+Skinned meshes
+  Object_6 (46 bones)
+
+Bone hierarchy
+  _rootJoint
+    Root_01
+      J_Left_02
+        J_Left_Hand_03
+          J_Left_HandThumb1_04
+            J_Left_HandThumb2_05
+              J_Left_HandThumb3_06
+                J_Left_HandThumb4_07
+          J_Left_HandIndex1_08
+            J_Left_HandIndex2_09
+              J_Left_HandIndex3_010
+                J_Left_HandIndex4_011
+          J_Left_HandMiddle1_012
+            J_Left_HandMiddle2_013
+              J_Left_HandMiddle3_014
+                J_Left_HandMiddle4_015
+          J_Left_HandRing1_016
+            J_Left_HandRing2_017
+              J_Left_HandRing3_00
+                J_Left_HandRing4_018
+          J_Left_HandPinky1_019
+            J_Left_HandPinky2_020
+              J_Left_HandPinky3_021
+                J_Left_HandPinky4_022
+      J_Right_023
+        J_Right_Hand_024
+          J_Right_HandThumb1_025
+            J_Right_HandThumb2_026
+              J_Right_HandThumb3_027
+                J_Right_HandThumb4_028
+          J_Right_HandIndex1_029
+            J_Right_HandIndex2_030
+              J_Right_HandIndex3_031
+                J_Right_HandIndex4_032
+          J_Right_HandMiddle1_033
+            J_Right_HandMiddle2_034
+              J_Right_HandMiddle3_035
+                J_Right_HandMiddle4_036
+          J_Right_HandRing1_037
+            J_Right_HandRing2_038
+              J_Right_HandRing3_039
+                J_Right_HandRing4_040
+          J_Right_HandPinky1_041
+            J_Right_HandPinky2_042
+              J_Right_HandPinky3_043
+                J_Right_HandPinky4_044
+
+Node transforms (local position, quaternion xyzw, scale, world position)
+  Sketchfab_Scene: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+  Sketchfab_model: position [0, 0, 0], quaternion [-0.707107, 0, 0, 0.707107], scale [1, 1, 1], world position [0, 0, 0]
+  31ee11bbbd9a49ac83a12a74f1fecac4fbx: position [0, 0, 0], quaternion [0.707107, 0, 0, 0.707107], scale [0.01, 0.01, 0.01], world position [0, 0, 0]
+  Object_2: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+  RootNode: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+  Object_4: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+  _rootJoint: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+  Root_01: position [0, 12, -2], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0.12, -0.02]
+  J_Left_02: position [24.63796, 3.971396, 1.949344], quaternion [0.556549, -0.275729, -0.267965, 0.736493], scale [1, 1, 1], world position [0.24638, 0.159714, -0.000507]
+  J_Left_Hand_03: position [0.005324, 5.659482, -0.085763], quaternion [0.0322, 0.003824, 0.0025, 0.999471], scale [1, 1, 1], world position [0.25199, 0.17366, 0.054062]
+  J_Left_HandThumb1_04: position [-3.586255, 0.771628, 1.114344], quaternion [-0.222755, 0.459868, 0.192521, 0.837757], scale [1, 1, 1], world position [0.218992, 0.192408, 0.059489]
+  J_Left_HandThumb2_05: position [-0.255113, 2.928237, -0.35706], quaternion [0.110445, 0.001141, -0.000522, 0.993882], scale [1, 1, 1], world position [0.209934, 0.213691, 0.077975]
+  J_Left_HandThumb3_06: position [-0.216636, 4.037099, -0.42075], quaternion [-0.036009, 0, 0, 0.999351], scale [1, 1, 1], world position [0.200465, 0.236598, 0.11019]
+  J_Left_HandThumb4_07: position [-0.233436, 3.000863, 0.052372], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0.193055, 0.252182, 0.134858]
+  J_Left_HandIndex1_08: position [-3.666523, 7.560744, -1.929523], quaternion [-0.034679, -0.001896, 0.054573, 0.997906], scale [1, 1, 1], world position [0.242465, 0.227348, 0.120845]
+  J_Left_HandIndex2_09: position [-0.321833, 4.691823, 0.128247], quaternion [-0.016566, 0, 0, 0.999863], scale [1, 1, 1], world position [0.239753, 0.243585, 0.164917]
+  J_Left_HandIndex3_010: position [-0.10837, 2.726752, 0.274974], quaternion [0.026846, 0, 0, 0.99964], scale [1, 1, 1], world position [0.237962, 0.25178, 0.19103]
+  J_Left_HandIndex4_011: position [-0.085898, 2.181209, 0.071246], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0.236756, 0.258517, 0.211771]
+  J_Left_HandMiddle1_012: position [-1.256817, 7.65118, -2.070892], quaternion [0.06149, -0.000037, -0.000606, 0.998108], scale [1, 1, 1], world position [0.260604, 0.211748, 0.124176]
+  J_Left_HandMiddle2_013: position [-0.3702, 5.342914, 0.559509], quaternion [0.07764, 0, 0, 0.996981], scale [1, 1, 1], world position [0.251542, 0.216189, 0.177071]
+  J_Left_HandMiddle3_014: position [-0.265906, 3.32251, 0.314715], quaternion [0.062312, 0, 0, 0.998057], scale [1, 1, 1], world position [0.242341, 0.215712, 0.209258]
+  J_Left_HandMiddle4_015: position [-0.16748, 2.1746, 0.097406], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0.235303, 0.214197, 0.229869]
+  J_Left_HandRing1_016: position [1.062279, 7.513144, -1.281495], quaternion [0.110511, -0.005964, -0.027439, 0.993478], scale [1, 1, 1], world position [0.271466, 0.189894, 0.126718]
+  J_Left_HandRing2_017: position [-0.042003, 4.7286, 0.124015], quaternion [0.159916, 0.057627, -0.029911, 0.984993], scale [1, 1, 1], world position [0.266562, 0.189429, 0.173765]
+  J_Left_HandRing3_00: position [0.106949, 2.783944, 0.230192], quaternion [-0.019925, 0.001571, -0.014615, 0.999693], scale [1, 1, 1], world position [0.259394, 0.179488, 0.198891]
+  J_Left_HandRing4_018: position [-0.144237, 2.462902, 0.042984], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0.253202, 0.173625, 0.222045]
+  J_Left_HandPinky1_019: position [2.882902, 6.733603, -0.076546], quaternion [0.168073, -0.013735, -0.084708, 0.982032], scale [1, 1, 1], world position [0.275618, 0.167373, 0.123113]
+  J_Left_HandPinky2_020: position [0.142091, 3.82783, -0.205241], quaternion [0.153185, -0.000819, -0.021995, 0.987952], scale [1, 1, 1], world position [0.274906, 0.16163, 0.161034]
+  J_Left_HandPinky3_021: position [-0.24311, 2.333766, -0.003548], quaternion [0.016137, -0.000528, 0.032715, 0.999334], scale [1, 1, 1], world position [0.267035, 0.154307, 0.18189]
+  J_Left_HandPinky4_022: position [-0.026773, 1.890617, -0.032748], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0.260795, 0.147884, 0.198546]
+  J_Right_023: position [-26.737965, 0.1992, 1.949344], quaternion [-0.820794, -0.23106, 0.052453, 0.519767], scale [1, 1, 1], world position [-0.26738, 0.121992, -0.000507]
+  J_Right_Hand_024: position [-0.005321, -5.659434, 0.085814], quaternion [0.144375, 0.004081, 0.002054, 0.989513], scale [1, 1, 1], world position [-0.286087, 0.142653, 0.048756]
+  J_Right_HandThumb1_025: position [3.586254, -0.771625, -1.114343], quaternion [-0.222755, 0.459868, 0.192521, 0.837757], scale [1, 1, 1], world position [-0.251334, 0.148695, 0.063773]
+  J_Right_HandThumb2_026: position [0.255162, -2.928226, 0.357029], quaternion [0.081092, 0.001155, -0.000489, 0.996706], scale [1, 1, 1], world position [-0.241056, 0.163842, 0.087047]
+  J_Right_HandThumb3_027: position [0.216581, -4.037111, 0.420786], quaternion [-0.036009, 0, 0, 0.999351], scale [1, 1, 1], world position [-0.231922, 0.180734, 0.122872]
+  J_Right_HandThumb4_028: position [0.233469, -3.000854, -0.052391], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [-0.225396, 0.19177, 0.150109]
+  J_Right_HandIndex1_029: position [3.666524, -7.560745, 1.929537], quaternion [0.019933, 0.00109, 0.054595, 0.998309], scale [1, 1, 1], world position [-0.277352, 0.183365, 0.12425]
+  J_Right_HandIndex2_030: position [0.32183, -4.691819, -0.128296], quaternion [0.009212, 0, 0, 0.999958], scale [1, 1, 1], world position [-0.278643, 0.188804, 0.170963]
+  J_Right_HandIndex3_031: position [0.108372, -2.726751, -0.274927], quaternion [0.026846, 0, 0, 0.99964], scale [1, 1, 1], world position [-0.279096, 0.189368, 0.19838]
+  J_Right_HandIndex4_032: position [0.085899, -2.181221, -0.071271], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [-0.279587, 0.190097, 0.220204]
+  J_Right_HandMiddle1_033: position [1.256817, -7.651176, 2.070848], quaternion [0.102789, -0.000062, -0.000604, 0.994703], scale [1, 1, 1], world position [-0.2996, 0.174468, 0.121186]
+  J_Right_HandMiddle2_034: position [0.370195, -5.342916, -0.559504], quaternion [0.07764, 0, 0, 0.996981], scale [1, 1, 1], world position [-0.300851, 0.16652, 0.17443]
+  J_Right_HandMiddle3_035: position [0.265911, -3.322515, -0.314709], quaternion [0.062312, 0, 0, 0.998057], scale [1, 1, 1], world position [-0.299125, 0.157503, 0.206626]
+  J_Right_HandMiddle4_036: position [0.167485, -2.174576, -0.097381], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [-0.297312, 0.150225, 0.227129]
+  J_Right_HandRing1_037: position [-1.062277, -7.51314, 1.28148], quaternion [0.099502, -0.00566, -0.027504, 0.994641], scale [1, 1, 1], world position [-0.316845, 0.157357, 0.117746]
+  J_Right_HandRing2_038: position [0.042002, -4.728605, -0.124033], quaternion [0.081407, 0, 0, 0.996681], scale [1, 1, 1], world position [-0.324423, 0.151671, 0.164091]
+  J_Right_HandRing3_039: position [-0.106958, -2.78395, -0.23023], quaternion [0.076075, 0.000161, -0.014699, 0.996994], scale [1, 1, 1], world position [-0.327194, 0.142405, 0.19032]
+  J_Right_HandRing4_040: position [0.14425, -2.462896, -0.042905], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [-0.327151, 0.13317, 0.213202]
+  J_Right_HandPinky1_041: position [-2.882897, -6.733603, 0.076545], quaternion [0.185246, -0.015216, -0.084454, 0.978938], scale [1, 1, 1], world position [-0.326609, 0.137973, 0.1096]
+  J_Right_HandPinky2_042: position [-0.142095, -3.827831, 0.205247], quaternion [0.198573, -0.001832, -0.021934, 0.979839], scale [1, 1, 1], world position [-0.336291, 0.127523, 0.145216]
+  J_Right_HandPinky3_043: position [0.243108, -2.333781, 0.003505], quaternion [0.160179, 0.004198, 0.032449, 0.986546], scale [1, 1, 1], world position [-0.334728, 0.113938, 0.164284]
+  J_Right_HandPinky4_044: position [0.026779, -1.890606, 0.032759], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [-0.330744, 0.09955, 0.175891]
+  Object_6: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+  SM_HandsVR_Male: position [0, 0, 0], quaternion [0, 0, 0, 1], scale [1, 1, 1], world position [0, 0, 0]
+
+Animations
+  Idle: 2.500 s, 44 tracks
+
+Model bounding box (world units, XYZ)
+  Min: [-0.345053, 0.098094, -0.010975]
+  Max: [0.288075, 0.26415, 0.234575]
+  Size: [0.633128, 0.166056, 0.24555]
+
+MediaPipe mapping (each bone aims toward the next landmark, except terminal tips)
+  Landmark / Joint | Left | Right
+  0 / wrist (bind-local) | J_Left_Hand_03 | J_Right_Hand_024
+  0, 5, 9, 17 / cuff (palm rotation) | J_Left_02 | J_Right_023
+  1 → 2 / thumb | J_Left_HandThumb1_04 | J_Right_HandThumb1_025
+  2 → 3 / thumb | J_Left_HandThumb2_05 | J_Right_HandThumb2_026
+  3 → 4 / thumb | J_Left_HandThumb3_06 | J_Right_HandThumb3_027
+  4 (tip) / thumb | J_Left_HandThumb4_07 | J_Right_HandThumb4_028
+  5 → 6 / index | J_Left_HandIndex1_08 | J_Right_HandIndex1_029
+  6 → 7 / index | J_Left_HandIndex2_09 | J_Right_HandIndex2_030
+  7 → 8 / index | J_Left_HandIndex3_010 | J_Right_HandIndex3_031
+  8 (tip) / index | J_Left_HandIndex4_011 | J_Right_HandIndex4_032
+  9 → 10 / middle | J_Left_HandMiddle1_012 | J_Right_HandMiddle1_033
+  10 → 11 / middle | J_Left_HandMiddle2_013 | J_Right_HandMiddle2_034
+  11 → 12 / middle | J_Left_HandMiddle3_014 | J_Right_HandMiddle3_035
+  12 (tip) / middle | J_Left_HandMiddle4_015 | J_Right_HandMiddle4_036
+  13 → 14 / ring | J_Left_HandRing1_016 | J_Right_HandRing1_037
+  14 → 15 / ring | J_Left_HandRing2_017 | J_Right_HandRing2_038
+  15 → 16 / ring | J_Left_HandRing3_00 | J_Right_HandRing3_039
+  16 (tip) / ring | J_Left_HandRing4_018 | J_Right_HandRing4_040
+  17 → 18 / pinky | J_Left_HandPinky1_019 | J_Right_HandPinky1_041
+  18 → 19 / pinky | J_Left_HandPinky2_020 | J_Right_HandPinky2_042
+  19 → 20 / pinky | J_Left_HandPinky3_021 | J_Right_HandPinky3_043
+  20 (tip) / pinky | J_Left_HandPinky4_022 | J_Right_HandPinky4_044
+  Unmapped ancestors: _rootJoint, Root_01
+  No missing joints. Left ring joint 3 has the unusual export suffix _00.
