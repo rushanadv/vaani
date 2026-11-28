@@ -82,7 +82,7 @@ export function CameraPanel({ videoRef, status, message, onToggle, debug, handsR
           {rawPreview ? 'Raw preview' : 'Selfie preview'}
         </button>
       )}
-      {status === 'live' && <button className="camera-toggle preview-toggle" onClick={onCalibrate}>Calibrate</button>}
+      {status === 'live' && onCalibrate && <button className="camera-toggle preview-toggle" onClick={onCalibrate}>Calibrate</button>}
       <div className="camera-toolbar">
         <span className="camera-status" data-live={status === 'live'} role="status">{CAMERA_STATUS[status]}</span>
         <button className="camera-toggle" data-active={active} onClick={onToggle}>{buttonText}</button>

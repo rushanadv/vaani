@@ -84,6 +84,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
   const signId = exercise?.type === 'speed' ? exercise.signIds[run.speedIndex] : exercise?.signId
   const sign = signs[signId]
   const isSpeed = exercise?.type === 'speed'
+  const hasCameraExercise = ['copy', 'recall', 'speed'].includes(exercise?.type)
   const accuracy = run.answered ? run.correct / run.answered : 0
   const completed = useProgress(state => state.levels[level.id].status === 'completed')
 
@@ -96,6 +97,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
   function move(next, keepClock = false) {
     setFeedback(null)
     delete next.feedback
+    delete next.practiceMissed
     if (!keepClock) {
       speedTime.current = undefined
       speedExpired.current = false
@@ -111,7 +113,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
   }
 
   function grade(next, item, id, passed) {
-    const xp = useProgress.getState().recordAttempt(id, passed, !item.retry)
+    const xp = useProgress.getState().recordAttempt(id, passed, !item.retry && !next.practiceMissed)
     next.xp += xp
     next.answered += 1
     next.correct += Number(passed)
@@ -160,6 +162,25 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
     action()
   }
 
+  function openCameraPractice() {
+    leave(() => onPractice(level.id, {
+      signId, title: level.title, index: run.index, count: run.queue.length,
+      recordAttempt(passed) {
+        const pending = sessions.current[level.id]
+        if (!pending || pending.index !== run.index || pending.speedIndex !== run.speedIndex || pending.feedback) return 0
+        const xp = useProgress.getState().recordAttempt(signId, passed, !exercise.retry && !pending.practiceMissed)
+        sessions.current[level.id] = { ...pending, xp: pending.xp + xp,
+          answered: pending.answered + 1, correct: pending.correct + Number(passed),
+          practiceMissed: !passed, feedback: passed ? { passed: true, fromCamera: true } : null }
+        return xp
+      },
+    }))
+  }
+
+  useEffect(() => {
+    if (feedback?.fromCamera && sessions.current[level.id]?.feedback?.fromCamera) advance()
+  }, [feedback])
+
   function continueCourse() {
     const next = levels[levels.findIndex(item => item.id === level.id) + 1]
     go(next && useProgress.getState().levels[next.id].status !== 'locked' ? `/level/${next.id}` : '/learn')
@@ -193,7 +214,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
             onClick={() => answer(id === signId, id)}>{signs[id].name}</motion.button>)}
         </div>}
         {exercise.type === 'watch' && <button className="learn-primary" onClick={advance}>Continue</button>}
-        {['copy', 'recall', 'speed'].includes(exercise.type) && !feedback && <>
+        {hasCameraExercise && !feedback && <>
           <p className="exercise-detail">Check your own attempt.</p>
           <div className="player-actions">
             <button className="learn-secondary" onClick={() => answer(false)}>Try again</button>
@@ -206,7 +227,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
               : 'You’ll retry this sign at the end.'}</Toast>
           <button className="learn-primary" onClick={() => feedback.timeout ? move({ ...run, index: run.index + 1, speedIndex: 0 }) : advance()}>Continue</button>
         </div>}
-        <button className="practice-link" onClick={() => leave(() => onPractice(level.id, { signId, title: level.title, index: run.index, count: run.queue.length }))}>Webcam practice</button>
+        {hasCameraExercise && !feedback && <button className="practice-link" onClick={openCameraPractice}>Webcam practice</button>}
       </GlassCard>}
     <SignCredits />
   </main>

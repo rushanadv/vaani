@@ -100,7 +100,8 @@ export function useHandTracking(videoRef, request, onFrame) {
         if (abort.signal.aborted) return
         const receivedMs = performance.now()
         metricsRef.current.raw = result.landmarks.map((_, i) => result.handedness[i]?.[0] ? `${result.handedness[i][0].categoryName} ${Math.round(result.handedness[i][0].score * 100)}%` : '?')
-        routed = resolveHands(result, routed, now, receivedMs)
+        const videoAspect = video.videoWidth / video.videoHeight
+        routed = resolveHands(result, routed, now, receivedMs, Number.isFinite(videoAspect) && videoAspect > 0 ? videoAspect : undefined)
         handsRef.current = filter(routed)
         recordRate(metricsRef.current.latency ??= {}, receivedMs, receivedMs - now)
         recordRate(metricsRef.current.inference, performance.now(), inferenceMs)

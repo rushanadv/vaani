@@ -1,0 +1,107 @@
+.light-stage {
+  isolation: isolate;
+  min-height: 460px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 52% 53%, #305e50 0%, #1b3e38 36%, #112b2a 67%, #0b2023 100%);
+}
+.light-stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 55% 5% -32%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #95cbb238, transparent 64%);
+  filter: blur(7px);
+}
+.light-stage-label { position: absolute; z-index: 1; top: 16px; left: 18px; display: flex; align-items: center; gap: 8px; color: #caede4; pointer-events: none; }
+.light-canvas { position: absolute; inset: 0; }
+.light-canvas canvas { cursor: default; }
+.light-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-align: center;
+  color: #d4eee7;
+  font: 400 var(--type-sm) var(--ui);
+  transition: opacity .24s ease;
+  pointer-events: none;
+}
+.light-canvas[data-visible=true] .light-empty { opacity: 0; }
+.teacher-example { position: relative; margin: 10px 0 0; }
+.teacher-replay {
+  height: clamp(126px, 17vh, 175px);
+  overflow: hidden;
+  display: grid;
+  place-items: stretch;
+  border-radius: var(--r1);
+  background: #193a34;
+  color: #dcf2e7;
+}
+.teacher-replay p { margin: auto; padding: 8px; font-size: var(--type-sm); }
+.teacher-replay[data-mirrored=true] canvas { transform: scaleX(-1); }
+.teacher-example figcaption {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  color: #daeee6;
+  text-shadow: 0 1px 5px #142d29;
+  font-size: 10px;
+  pointer-events: none;
+}
+.light-stage + .match-card .sub-score { font: italic 600 1.27rem/.95 var(--display); color: var(--heading); }
+.light-stage + .match-card .score-bars { gap: 15px; }
+.light-stage + .match-card .attempt-feedback[data-state=success] { background: #daf4de; }
+.light-stage + .match-card .attempt-feedback[data-state=retry] { background: #f8e6ed; }
+.light-celebration { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.light-award {
+  position: absolute;
+  bottom: 7%;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #e9fff3;
+  text-align: center;
+  text-shadow: 0 2px 22px #64ffb7a0;
+  animation: light-write .72s cubic-bezier(.2,.7,.22,1) both;
+}
+.light-award strong { font: italic 600 clamp(2.7rem, 6.1vw, 5rem)/1.04 var(--display); letter-spacing: -.045em; }
+.light-award > span { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--pill); border: 1px solid #8bdeb9aa; background: #133a33; font: 500 var(--type-xs) var(--mono); }
+.light-award svg { margin-right: 6px; }
+.light-ripple {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: min(55%, 300px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 2px solid #b4fbcc;
+  border-radius: 50%;
+  box-shadow: 0 0 20px #75ffd1a0, inset 0 0 20px #75ffd167;
+  animation: light-ripple 1.3s cubic-bezier(.13,.53,.15,1) both;
+}
+.light-confetti { position: absolute; inset: 0; }
+.light-confetti i {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 8px;
+  height: 14px;
+  border-radius: 83% 22%;
+  background: #ffbcd9;
+  animation: light-burst 1.38s cubic-bezier(.13,.53,.15,1) var(--delay) both;
+}
+.light-confetti i:nth-child(even) { width: 5px; height: 5px; border-radius: 1px; background: #ddfff1; box-shadow: 0 0 9px #bfffdd; }
+@keyframes light-write { from { opacity: 0; filter: blur(10px); transform: translateY(10px); clip-path: inset(0 92% 0 0); } to { opacity: 1; filter: blur(0); transform: translateY(0); clip-path: inset(-40%); } }
+@keyframes light-ripple { from { opacity: .88; transform: scale(.12); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes light-burst { 0% { opacity: 0; transform: rotate(var(--angle)) translateX(10px); } 16% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--angle)) translateX(clamp(100px, 15vw, 230px)) rotate(135deg); } }
+@media (max-width: 760px) {
+  .light-stage { min-height: 360px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light-ripple, .light-confetti { display: none; }
+  .light-award { animation: none; }
+  .light-empty { transition: none; }
+}
