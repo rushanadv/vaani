@@ -13,6 +13,7 @@ import { AppShell, GlassCard, PillButton } from './components/ui.jsx'
 const DrivingMode = lazy(() => import('./driving/DrivingMode.jsx'))
 const SignEditor = lazy(() => import('./learn/SignEditor.jsx'))
 const PracticeStudio = lazy(() => import('./PracticeStudio.jsx'))
+const ReachIntro = lazy(() => import('./intro/ReachIntro.jsx'))
 
 function ProgressDevPanel({ sessions }) {
   const [open, setOpen] = useState(false)
@@ -44,10 +45,6 @@ export default function App() {
   useEffect(() => {
     const update = () => setPath(location.pathname)
     const syncDay = () => useProgress.getState().syncDay()
-    if (location.pathname === '/') {
-      history.replaceState(null, '', '/learn')
-      update()
-    }
     history.scrollRestoration = 'manual'
     syncDay()
     const timer = window.setInterval(syncDay, 60_000)
@@ -77,7 +74,11 @@ export default function App() {
   }
 
   let screen
-  if (path === '/editor') {
+  if (path === '/') {
+    screen = <Suspense fallback={<p className="learn-loading">Loading…</p>}>
+      <ReachIntro onContinue={() => go('/learn')} />
+    </Suspense>
+  } else if (path === '/editor') {
     screen = <Suspense fallback={<p className="learn-loading">Loading sign editor…</p>}>
       <SignEditor onBack={() => go('/learn')} />
     </Suspense>

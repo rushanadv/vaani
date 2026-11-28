@@ -66,7 +66,7 @@ function updateTrail(trail, mesh, point, color, now, opacity, radius, active) {
   geometry.attributes.color.needsUpdate = true
 }
 
-function LightHand({ side, handsRef, score, celebrated, active, reduced, report }) {
+export function LightHand({ side, handsRef, score, celebrated, active, reduced, report, project, tips }) {
   const group = useRef(null), joints = useRef(null), tubes = useRef(null), palm = useRef(null), trailMeshes = useRef([])
   const drawing = useMemo(() => ({
     points: Array.from({ length: JOINT_COUNT }, () => new Vector3()),
@@ -82,7 +82,8 @@ function LightHand({ side, handsRef, score, celebrated, active, reduced, report 
     const age = now - (track?.receivedMs ?? -Infinity)
     const opacity = active ? clamp(1 - Math.max(0, age - HOLD_MS) / FADE_MS, 0, 1) : 0
     group.current.visible = opacity > 0
-    report.current[side] = opacity > 0
+    if (report) report.current[side] = opacity > 0
+    if (tips) tips.current[side] = null
     if (!opacity) {
       drawing.scale = 0
       for (const trail of drawing.trails) { trail.count = 0; trail.lastTime = -Infinity }
@@ -115,17 +116,21 @@ function LightHand({ side, handsRef, score, celebrated, active, reduced, report 
     const heightOffset = clamp((.52 - current[0].y) * .36, -.10, .12)
     drawing.slot = MathUtils.lerp(drawing.slot, slot, easing)
     const height = viewport.height
-    const radius = available * .018
+    const radius = available * (project ? .012 : .018)
     for (const [i, point] of points.entries()) {
-      point.sub(center).multiplyScalar(drawing.scale)
-      point.x += drawing.slot
-      point.y += height * heightOffset
+      if (project) project(point, viewport, aspect)
+      else {
+        point.sub(center).multiplyScalar(drawing.scale)
+        point.x += drawing.slot
+        point.y += height * heightOffset
+      }
       matrix.position.copy(point)
       matrix.quaternion.identity()
       matrix.scale.setScalar(radius * (TIPS.includes(i) ? 1.31 : .83))
       matrix.updateMatrix()
       joints.current.setMatrixAt(i, matrix.matrix)
     }
+    if (tips && track.detected && age < 240) tips.current[side] = points[8]
     joints.current.instanceMatrix.needsUpdate = true
     for (const [i, [a, b]] of LINKS.entries()) {
       direction.subVectors(points[b], points[a])

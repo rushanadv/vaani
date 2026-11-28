@@ -1,0 +1,116 @@
+.reach-intro {
+  min-height: calc(100svh - var(--app-header));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: radial-gradient(ellipse at 78% 31%, #f8fff55e, transparent 55%);
+}
+.reach-compose {
+  width: min(1680px, 100%);
+  min-height: inherit;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr .9fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 8px;
+  align-content: center;
+  padding: clamp(32px, 7vh, 92px) clamp(32px, 6.4vw, 108px);
+}
+.reach-copy { align-self: end; grid-column: 1; grid-row: 2; z-index: 2; pointer-events: none; }
+.reach-kicker { margin-bottom: 24px; }
+.reach-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #214e43;
+  font: italic 600 clamp(3.4rem, 6.25vw, 6.25rem)/.99 var(--display);
+  letter-spacing: -.065em;
+}
+.reach-title span { display: block; }
+.reach-title span:first-child { font-size: .83em; }
+.reach-title span:last-child { color: #32755d; }
+.reach-prompt {
+  width: fit-content;
+  max-width: 100%;
+  grid-column: 1;
+  grid-row: 3;
+  z-index: 2;
+  align-self: start;
+  margin-top: clamp(28px, 4vh, 52px);
+  padding: 16px 20px;
+}
+.reach-prompt p { margin: 0 0 14px; font-size: var(--type-sm); color: var(--heading); }
+.reach-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.reach-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.reach-visual {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1 / 5;
+  align-self: stretch;
+  min-height: min(65vh, 700px);
+  margin-inline: -6% -10%;
+  --tip-x: 59%;
+  --tip-y: 44.5%;
+}
+.reach-view {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(136deg, transparent, #000 27%);
+}
+.reach-aura {
+  position: absolute;
+  inset: 1% 0 0;
+  background: radial-gradient(ellipse at 56% 51%, #f7fff0 0%, #e4f6d9a6 18%, #a9d6c64f 40%, transparent 69%);
+  filter: blur(14px);
+  transition: opacity .85s var(--motion-ease);
+}
+.reach-target {
+  position: absolute;
+  left: var(--tip-x);
+  top: var(--tip-y);
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  border: 1px solid #397f62aa;
+  box-shadow: 0 0 16px #effff6, inset 0 0 16px #fff9;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s, scale .35s;
+}
+.reach-visual[data-active=true] .reach-target { opacity: .86; }
+.reach-visual[data-active=true] .reach-aura {
+  background: radial-gradient(ellipse at 65% 63%, #7aa79595 0%, #acd2bf7b 29%, transparent 65%);
+}
+.reach-visual[data-near=true] .reach-target { scale: .72; }
+.reach-visual[data-connected=true] .reach-target, .reach-visual[data-connected=true] .reach-aura { opacity: 0; }
+.reach-contact { position: absolute; z-index: 1; left: var(--tip-x); top: var(--tip-y); pointer-events: none; }
+.reach-contact i, .reach-contact b {
+  position: absolute; inset: -28px auto auto -28px; width: 56px; aspect-ratio: 1; border-radius: 50%;
+}
+.reach-contact i { background: #f0fff8; box-shadow: 0 0 45px 30px #c9ffe2a8; animation: reach-flare .85s var(--motion-ease) both; }
+.reach-contact b { border: 1px solid #f5fffa; box-shadow: 0 0 28px 4px #e3fff7; animation: reach-wave .98s var(--motion-ease) both; }
+.reach-intro[data-connected=true] .reach-view { transform-origin: var(--tip-x) var(--tip-y); animation: reach-push .94s var(--motion-ease) both; }
+@keyframes reach-flare { 0% { transform: scale(.18); opacity: 0; } 30% { opacity: .96; } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes reach-wave { from { opacity: .95; transform: scale(.8); } to { opacity: 0; transform: scale(14); } }
+@keyframes reach-push { 0%, 20% { transform: scale(1); } 100% { transform: scale(1.36); opacity: .14; } }
+@media (min-width: 1060px) {
+  .reach-title span:first-child { white-space: nowrap; }
+}
+@media (max-width: 880px) {
+  .reach-compose { padding-inline: 28px; }
+  .reach-title { font-size: clamp(2.8rem, 7vw, 4.4rem); }
+}
+@media (max-width: 690px) {
+  .reach-compose { grid-template-columns: 1fr; grid-template-rows: auto auto auto; padding: 28px 18px 36px; }
+  .reach-copy { grid-row: 1; align-self: start; }
+  .reach-kicker { margin-bottom: 12px; }
+  .reach-title { font-size: clamp(2.6rem, 10.5vw, 4.15rem); }
+  .reach-visual { grid-column: 1; grid-row: 2; min-height: clamp(310px, 41vh, 475px); margin: -18px -12px -20px; }
+  .reach-prompt { grid-row: 3; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reach-contact i,.reach-contact b,.reach-intro[data-connected=true] .reach-view { animation: none; }
+  .reach-target,.reach-aura { transition: none; }
+}
