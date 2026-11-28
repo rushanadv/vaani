@@ -1,0 +1,1112 @@
+{
+  "hello": {
+    "take": 2,
+    "source": "MVI_9915.MOV",
+    "crop": [
+      1164,
+      932,
+      296,
+      102
+    ],
+    "start": 0,
+    "end": 2.08,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.6923076923076923,
+    "frontality": 0.32478892519491975,
+    "poseCoverage": 1.0,
+    "area": 0.5231712962962963,
+    "duration": 2.08,
+    "frameCount": 62,
+    "handsUsed": "right",
+    "trackedFrames": 62,
+    "candidates": {
+      "1": {
+        "crop": [
+          1170,
+          936,
+          294,
+          102
+        ],
+        "start": 0,
+        "end": 1.6600000000000001,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.64,
+        "frontality": 0.23799739537688097,
+        "poseCoverage": 1.0,
+        "area": 0.528125,
+        "duration": 2.0,
+        "score": 2.808443125109549
+      },
+      "2": {
+        "crop": [
+          1164,
+          932,
+          296,
+          102
+        ],
+        "start": 0,
+        "end": 2.08,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.6923076923076923,
+        "frontality": 0.32478892519491975,
+        "poseCoverage": 1.0,
+        "area": 0.5231712962962963,
+        "duration": 2.08,
+        "score": 2.872791576756638
+      },
+      "3": {
+        "crop": [
+          1172,
+          938,
+          286,
+          96
+        ],
+        "start": 0,
+        "end": 2.12,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.48148148148148145,
+        "frontality": 0.3312875488062008,
+        "poseCoverage": 1.0,
+        "area": 0.5301581790123456,
+        "duration": 2.12,
+        "score": 2.5318139049531787
+      }
+    }
+  },
+  "thank_you": {
+    "take": 2,
+    "source": "MVI_9949.MOV",
+    "crop": [
+      1180,
+      944,
+      296,
+      108
+    ],
+    "start": 0,
+    "end": 1.9000000000000001,
+    "handCoverage": 0.7586206896551724,
+    "bothCoverage": 0.7586206896551724,
+    "frontality": 0.22887711843540123,
+    "poseCoverage": 1.0,
+    "area": 0.5371913580246913,
+    "duration": 2.28,
+    "frameCount": 57,
+    "handsUsed": "both",
+    "trackedFrames": 43,
+    "candidates": {
+      "1": {
+        "crop": [
+          1186,
+          950,
+          292,
+          104
+        ],
+        "start": 0,
+        "end": 1.98,
+        "handCoverage": 0.7777777777777778,
+        "bothCoverage": 0.6666666666666666,
+        "frontality": 0.22743767854576932,
+        "poseCoverage": 1.0,
+        "area": 0.5433545524691358,
+        "duration": 2.16,
+        "score": 2.626853035852719
+      },
+      "2": {
+        "crop": [
+          1180,
+          944,
+          296,
+          108
+        ],
+        "start": 0,
+        "end": 1.9000000000000001,
+        "handCoverage": 0.7586206896551724,
+        "bothCoverage": 0.7586206896551724,
+        "frontality": 0.22887711843540123,
+        "poseCoverage": 1.0,
+        "area": 0.5371913580246913,
+        "duration": 2.28,
+        "score": 2.756325877271544
+      },
+      "3": {
+        "crop": [
+          1186,
+          950,
+          298,
+          104
+        ],
+        "start": 0,
+        "end": 1.9000000000000001,
+        "handCoverage": 0.7692307692307693,
+        "bothCoverage": 0.6923076923076923,
+        "frontality": 0.18718768460140317,
+        "poseCoverage": 1.0,
+        "area": 0.5433545524691358,
+        "duration": 2.08,
+        "score": 2.6689916668779996
+      }
+    }
+  },
+  "good": {
+    "take": 2,
+    "source": "MVI_9432.MOV",
+    "crop": [
+      1200,
+      960,
+      318,
+      120
+    ],
+    "start": 0,
+    "end": 2.36,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.8333333333333334,
+    "frontality": 0.48915404905553317,
+    "poseCoverage": 1.0,
+    "area": 0.5555555555555556,
+    "duration": 2.36,
+    "frameCount": 71,
+    "handsUsed": "right",
+    "trackedFrames": 71,
+    "candidates": {
+      "1": {
+        "crop": [
+          1198,
+          960,
+          338,
+          120
+        ],
+        "start": 0,
+        "end": 2.6199999999999997,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7941176470588235,
+        "frontality": 0.38500613630241887,
+        "poseCoverage": 1.0,
+        "area": 0.5546296296296296,
+        "duration": 2.68,
+        "score": 3.0117978736926485
+      },
+      "2": {
+        "crop": [
+          1200,
+          960,
+          318,
+          120
+        ],
+        "start": 0,
+        "end": 2.36,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.8333333333333334,
+        "frontality": 0.48915404905553317,
+        "poseCoverage": 1.0,
+        "area": 0.5555555555555556,
+        "duration": 2.36,
+        "score": 3.049269694893339
+      },
+      "3": {
+        "crop": [
+          1200,
+          960,
+          312,
+          120
+        ],
+        "start": 0,
+        "end": 2.3,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.8,
+        "frontality": 0.413801796171438,
+        "poseCoverage": 1.0,
+        "area": 0.5555555555555556,
+        "duration": 2.36,
+        "score": 3.0140209022521884
+      }
+    }
+  },
+  "bad": {
+    "take": 2,
+    "source": "MVI_9434.MOV",
+    "crop": [
+      1198,
+      958,
+      326,
+      122
+    ],
+    "start": 0,
+    "end": 1.88,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.7083333333333334,
+    "frontality": 0.22083466903114482,
+    "poseCoverage": 1.0,
+    "area": 0.5534741512345679,
+    "duration": 1.88,
+    "frameCount": 56,
+    "handsUsed": "right",
+    "trackedFrames": 56,
+    "candidates": {
+      "1": {
+        "crop": [
+          1198,
+          958,
+          302,
+          122
+        ],
+        "start": 0,
+        "end": 1.84,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.6956521739130435,
+        "frontality": 0.16903905618412263,
+        "poseCoverage": 1.0,
+        "area": 0.5534741512345679,
+        "duration": 1.84,
+        "score": 2.9064318594063097
+      },
+      "2": {
+        "crop": [
+          1198,
+          958,
+          326,
+          122
+        ],
+        "start": 0,
+        "end": 1.88,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7083333333333334,
+        "frontality": 0.22083466903114482,
+        "poseCoverage": 1.0,
+        "area": 0.5534741512345679,
+        "duration": 1.88,
+        "score": 2.9142907673954888
+      },
+      "3": {
+        "crop": [
+          1198,
+          960,
+          324,
+          120
+        ],
+        "start": 0,
+        "end": 1.84,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.6086956521739131,
+        "frontality": 0.11723366330366264,
+        "poseCoverage": 1.0,
+        "area": 0.5546296296296296,
+        "duration": 1.84,
+        "score": 2.7793880753964935
+      }
+    }
+  },
+  "happy": {
+    "take": 3,
+    "source": "MVI_9455.MOV",
+    "crop": [
+      1198,
+      960,
+      364,
+      120
+    ],
+    "start": 0,
+    "end": 1.98,
+    "handCoverage": 0.6923076923076923,
+    "bothCoverage": 0.6153846153846154,
+    "frontality": 0.10024253034148743,
+    "poseCoverage": 1.0,
+    "area": 0.5546296296296296,
+    "duration": 2.04,
+    "frameCount": 59,
+    "handsUsed": "both",
+    "trackedFrames": 45,
+    "candidates": {
+      "1": {
+        "crop": [
+          1200,
+          960,
+          358,
+          120
+        ],
+        "start": 0,
+        "end": 1.76,
+        "handCoverage": 0.6818181818181818,
+        "bothCoverage": 0.5454545454545454,
+        "frontality": 0.08700970019425151,
+        "poseCoverage": 1.0,
+        "area": 0.5555555555555556,
+        "duration": 1.76,
+        "score": 2.3669964598321673
+      },
+      "2": {
+        "crop": [
+          1198,
+          958,
+          364,
+          122
+        ],
+        "start": 0,
+        "end": 1.72,
+        "handCoverage": 0.6818181818181818,
+        "bothCoverage": 0.5454545454545454,
+        "frontality": 0.1469281063715431,
+        "poseCoverage": 1.0,
+        "area": 0.5534741512345679,
+        "duration": 1.72,
+        "score": 2.3532404636459137
+      },
+      "3": {
+        "crop": [
+          1198,
+          960,
+          364,
+          120
+        ],
+        "start": 0,
+        "end": 1.98,
+        "handCoverage": 0.6923076923076923,
+        "bothCoverage": 0.6153846153846154,
+        "frontality": 0.10024253034148743,
+        "poseCoverage": 1.0,
+        "area": 0.5546296296296296,
+        "duration": 2.04,
+        "score": 2.4864759807522314
+      }
+    }
+  },
+  "sad": {
+    "take": 2,
+    "source": "MVI_9719.MOV",
+    "crop": [
+      1252,
+      1002,
+      294,
+      78
+    ],
+    "start": 0,
+    "end": 2.06,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.7878787878787878,
+    "frontality": 0.2176414336715361,
+    "poseCoverage": 1.0,
+    "area": 0.6049884259259259,
+    "duration": 2.64,
+    "frameCount": 62,
+    "handsUsed": "right",
+    "trackedFrames": 62,
+    "candidates": {
+      "1": {
+        "crop": [
+          1254,
+          1004,
+          278,
+          76
+        ],
+        "start": 0,
+        "end": 1.82,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7741935483870968,
+        "frontality": 0.1488104520781508,
+        "poseCoverage": 1.0,
+        "area": 0.6071643518518518,
+        "duration": 2.48,
+        "score": 3.0208458633650435
+      },
+      "2": {
+        "crop": [
+          1252,
+          1002,
+          294,
+          78
+        ],
+        "start": 0,
+        "end": 2.06,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7878787878787878,
+        "frontality": 0.2176414336715361,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 2.64,
+        "score": 3.0268755887471146
+      },
+      "3": {
+        "crop": [
+          1256,
+          1006,
+          276,
+          74
+        ],
+        "start": 0,
+        "end": 1.9000000000000001,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7058823529411765,
+        "frontality": 0.19556027283097027,
+        "poseCoverage": 1.0,
+        "area": 0.6093441358024692,
+        "duration": 2.72,
+        "score": 2.899674058485709
+      }
+    }
+  },
+  "sick": {
+    "take": 3,
+    "source": "MVI_9443.MOV",
+    "crop": [
+      1198,
+      958,
+      352,
+      118
+    ],
+    "start": 0,
+    "end": 2.38,
+    "handCoverage": 0.9,
+    "bothCoverage": 0.7,
+    "frontality": 0.22124259213465697,
+    "poseCoverage": 1.0,
+    "area": 0.5534741512345679,
+    "duration": 2.4,
+    "frameCount": 71,
+    "handsUsed": "both",
+    "trackedFrames": 68,
+    "candidates": {
+      "1": {
+        "crop": [
+          1202,
+          962,
+          346,
+          118
+        ],
+        "start": 0,
+        "end": 2.32,
+        "handCoverage": 0.8620689655172413,
+        "bothCoverage": 0.6551724137931034,
+        "frontality": 0.34069980739147115,
+        "poseCoverage": 1.0,
+        "area": 0.5576408179012345,
+        "duration": 2.32,
+        "score": 2.661284628441883
+      },
+      "2": {
+        "crop": [
+          1194,
+          956,
+          362,
+          118
+        ],
+        "start": 0,
+        "end": 2.24,
+        "handCoverage": 0.8214285714285714,
+        "bothCoverage": 0.7142857142857143,
+        "frontality": 0.2582244158493004,
+        "poseCoverage": 1.0,
+        "area": 0.5504745370370371,
+        "duration": 2.24,
+        "score": 2.737169493370771
+      },
+      "3": {
+        "crop": [
+          1198,
+          958,
+          352,
+          118
+        ],
+        "start": 0,
+        "end": 2.38,
+        "handCoverage": 0.9,
+        "bothCoverage": 0.7,
+        "frontality": 0.22124259213465697,
+        "poseCoverage": 1.0,
+        "area": 0.5534741512345679,
+        "duration": 2.4,
+        "score": 2.8008595325173116
+      }
+    }
+  },
+  "mother": {
+    "take": 1,
+    "source": "MVI_3908.MOV",
+    "crop": [
+      1250,
+      1000,
+      346,
+      80
+    ],
+    "start": 0.02000000000000003,
+    "end": 2.6999999999999997,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.8157894736842105,
+    "frontality": 0.4276766749471004,
+    "poseCoverage": 1.0,
+    "area": 0.6028163580246914,
+    "duration": 3.0,
+    "frameCount": 80,
+    "handsUsed": "right",
+    "trackedFrames": 80,
+    "candidates": {
+      "1": {
+        "crop": [
+          1250,
+          1000,
+          346,
+          80
+        ],
+        "start": 0.02000000000000003,
+        "end": 2.6999999999999997,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.8157894736842105,
+        "frontality": 0.4276766749471004,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 3.0,
+        "score": 3.0217758485000252
+      },
+      "2": {
+        "crop": [
+          1252,
+          1002,
+          334,
+          78
+        ],
+        "start": 0,
+        "end": 2.64,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7878787878787878,
+        "frontality": 0.41606361888182847,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 2.64,
+        "score": 2.979254264296644
+      },
+      "3": {
+        "crop": [
+          1252,
+          1002,
+          342,
+          78
+        ],
+        "start": 0,
+        "end": 2.54,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7878787878787878,
+        "frontality": 0.40202692745748986,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 2.64,
+        "score": 2.9826230702384855
+      }
+    }
+  },
+  "father": {
+    "take": 2,
+    "source": "MVI_3909.MOV",
+    "crop": [
+      1248,
+      1000,
+      362,
+      80
+    ],
+    "start": 0.42,
+    "end": 2.6999999999999997,
+    "handCoverage": 0.8888888888888888,
+    "bothCoverage": 0.6666666666666666,
+    "frontality": 0.07496480972155944,
+    "poseCoverage": 1.0,
+    "area": 0.6018518518518519,
+    "duration": 2.84,
+    "frameCount": 68,
+    "handsUsed": "both",
+    "trackedFrames": 64,
+    "candidates": {
+      "1": {
+        "crop": [
+          1250,
+          1000,
+          356,
+          80
+        ],
+        "start": 0,
+        "end": 2.38,
+        "handCoverage": 0.8611111111111112,
+        "bothCoverage": 0.6666666666666666,
+        "frontality": 0.18058963450090737,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 2.84,
+        "score": 2.703591358090153
+      },
+      "2": {
+        "crop": [
+          1248,
+          1000,
+          362,
+          80
+        ],
+        "start": 0.42,
+        "end": 2.6999999999999997,
+        "handCoverage": 0.8888888888888888,
+        "bothCoverage": 0.6666666666666666,
+        "frontality": 0.07496480972155944,
+        "poseCoverage": 1.0,
+        "area": 0.6018518518518519,
+        "duration": 2.84,
+        "score": 2.757008445666826
+      },
+      "3": {
+        "crop": [
+          1248,
+          1000,
+          330,
+          80
+        ],
+        "start": 0.18000000000000005,
+        "end": 3.5799999999999996,
+        "handCoverage": 0.8723404255319149,
+        "bothCoverage": 0.5319148936170213,
+        "frontality": 0.38086530268156915,
+        "poseCoverage": 1.0,
+        "area": 0.6018518518518519,
+        "duration": 3.76,
+        "score": 2.451441027120017
+      }
+    }
+  },
+  "brother": {
+    "take": 2,
+    "source": "MVI_3928.MOV",
+    "crop": [
+      1248,
+      998,
+      324,
+      82
+    ],
+    "start": 0,
+    "end": 3.02,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.7674418604651163,
+    "frontality": 0.3565019491252384,
+    "poseCoverage": 1.0,
+    "area": 0.6006481481481482,
+    "duration": 3.4,
+    "frameCount": 91,
+    "handsUsed": "right",
+    "trackedFrames": 91,
+    "candidates": {
+      "1": {
+        "crop": [
+          1252,
+          1002,
+          340,
+          78
+        ],
+        "start": 0.18000000000000005,
+        "end": 3.32,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7619047619047619,
+        "frontality": 0.4028650433017378,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 3.32,
+        "score": 2.9408634808774243
+      },
+      "2": {
+        "crop": [
+          1248,
+          998,
+          324,
+          82
+        ],
+        "start": 0,
+        "end": 3.02,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7674418604651163,
+        "frontality": 0.3565019491252384,
+        "poseCoverage": 1.0,
+        "area": 0.6006481481481482,
+        "duration": 3.4,
+        "score": 2.962152064509684
+      },
+      "3": {
+        "crop": [
+          1244,
+          996,
+          328,
+          84
+        ],
+        "start": 0,
+        "end": 2.88,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7777777777777778,
+        "frontality": 0.6164830424181788,
+        "poseCoverage": 1.0,
+        "area": 0.5975231481481481,
+        "duration": 2.88,
+        "score": 2.917231569819637
+      }
+    }
+  },
+  "sister": {
+    "take": 1,
+    "source": "MVI_3930.MOV",
+    "crop": [
+      1252,
+      1002,
+      350,
+      78
+    ],
+    "start": 0.33999999999999997,
+    "end": 3.36,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.8095238095238095,
+    "frontality": 0.42784254205769645,
+    "poseCoverage": 1.0,
+    "area": 0.6049884259259259,
+    "duration": 3.36,
+    "frameCount": 90,
+    "handsUsed": "right",
+    "trackedFrames": 90,
+    "candidates": {
+      "1": {
+        "crop": [
+          1252,
+          1002,
+          350,
+          78
+        ],
+        "start": 0.33999999999999997,
+        "end": 3.36,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.8095238095238095,
+        "frontality": 0.42784254205769645,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 3.36,
+        "score": 3.0110593573664706
+      },
+      "2": {
+        "crop": [
+          1252,
+          1002,
+          326,
+          78
+        ],
+        "start": 0.02000000000000003,
+        "end": 3.0999999999999996,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7804878048780488,
+        "frontality": 0.5207354326215322,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 3.28,
+        "score": 2.9423074561979328
+      },
+      "3": {
+        "crop": [
+          1250,
+          1000,
+          338,
+          80
+        ],
+        "start": 0,
+        "end": 2.96,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.7567567567567568,
+        "frontality": 0.5864439561947539,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 2.96,
+        "score": 2.8892193539166624
+      }
+    }
+  },
+  "family": {
+    "take": 3,
+    "source": "MVI_3933.MOV",
+    "crop": [
+      1246,
+      996,
+      362,
+      84
+    ],
+    "start": 0.02000000000000003,
+    "end": 2.52,
+    "handCoverage": 0.8125,
+    "bothCoverage": 0.6875,
+    "frontality": 0.11068929807433353,
+    "poseCoverage": 1.0,
+    "area": 0.5984837962962963,
+    "duration": 2.52,
+    "frameCount": 74,
+    "handsUsed": "both",
+    "trackedFrames": 65,
+    "candidates": {
+      "1": {
+        "crop": [
+          1252,
+          1002,
+          352,
+          78
+        ],
+        "start": 0,
+        "end": 2.46,
+        "handCoverage": 0.7878787878787878,
+        "bothCoverage": 0.5757575757575758,
+        "frontality": 0.08334998470654159,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 2.6,
+        "score": 2.5075903849835615
+      },
+      "2": {
+        "crop": [
+          1250,
+          1000,
+          350,
+          80
+        ],
+        "start": 0,
+        "end": 2.38,
+        "handCoverage": 0.6774193548387096,
+        "bothCoverage": 0.45161290322580644,
+        "frontality": 0.06879194565163314,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 2.48,
+        "score": 2.2026450256362007
+      },
+      "3": {
+        "crop": [
+          1246,
+          996,
+          362,
+          84
+        ],
+        "start": 0.02000000000000003,
+        "end": 2.52,
+        "handCoverage": 0.8125,
+        "bothCoverage": 0.6875,
+        "frontality": 0.11068929807433353,
+        "poseCoverage": 1.0,
+        "area": 0.5984837962962963,
+        "duration": 2.52,
+        "score": 2.7063894295732713
+      }
+    }
+  },
+  "baby": {
+    "take": 1,
+    "source": "MVI_3917.MOV",
+    "crop": [
+      1248,
+      998,
+      344,
+      82
+    ],
+    "start": 0.18000000000000005,
+    "end": 2.94,
+    "handCoverage": 0.868421052631579,
+    "bothCoverage": 0.7894736842105263,
+    "frontality": 0.07995654882259673,
+    "poseCoverage": 1.0,
+    "area": 0.6006481481481482,
+    "duration": 3.04,
+    "frameCount": 82,
+    "handsUsed": "both",
+    "trackedFrames": 75,
+    "candidates": {
+      "1": {
+        "crop": [
+          1248,
+          998,
+          344,
+          82
+        ],
+        "start": 0.18000000000000005,
+        "end": 2.94,
+        "handCoverage": 0.868421052631579,
+        "bothCoverage": 0.7894736842105263,
+        "frontality": 0.07995654882259673,
+        "poseCoverage": 1.0,
+        "area": 0.6006481481481482,
+        "duration": 3.04,
+        "score": 2.9321949312065536
+      },
+      "2": {
+        "crop": [
+          1252,
+          1002,
+          336,
+          78
+        ],
+        "start": 0,
+        "end": 2.6999999999999997,
+        "handCoverage": 0.8571428571428571,
+        "bothCoverage": 0.7142857142857143,
+        "frontality": 0.05907081983588699,
+        "poseCoverage": 1.0,
+        "area": 0.6049884259259259,
+        "duration": 2.8,
+        "score": 2.8043264754616097
+      },
+      "3": {
+        "crop": [
+          1250,
+          1000,
+          306,
+          80
+        ],
+        "start": 0,
+        "end": 2.6999999999999997,
+        "handCoverage": 0.9142857142857143,
+        "bothCoverage": 0.5714285714285714,
+        "frontality": 0.12292112307043324,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 2.76,
+        "score": 2.618225451627117
+      }
+    }
+  },
+  "friend": {
+    "take": 1,
+    "source": "MVI_3976.MOV",
+    "crop": [
+      1250,
+      1000,
+      344,
+      80
+    ],
+    "start": 0.26,
+    "end": 2.78,
+    "handCoverage": 1.0,
+    "bothCoverage": 0.75,
+    "frontality": 0.33760262258833446,
+    "poseCoverage": 1.0,
+    "area": 0.6028163580246914,
+    "duration": 2.88,
+    "frameCount": 75,
+    "handsUsed": "right",
+    "trackedFrames": 75,
+    "candidates": {
+      "1": {
+        "crop": [
+          1250,
+          1000,
+          344,
+          80
+        ],
+        "start": 0.26,
+        "end": 2.78,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.75,
+        "frontality": 0.33760262258833446,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 2.88,
+        "score": 2.9381304631713925
+      },
+      "2": {
+        "crop": [
+          1250,
+          1000,
+          332,
+          80
+        ],
+        "start": 0.02000000000000003,
+        "end": 2.2199999999999998,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.71875,
+        "frontality": 0.1952904909895427,
+        "poseCoverage": 1.0,
+        "area": 0.6028163580246914,
+        "duration": 2.56,
+        "score": 2.9222853747551025
+      },
+      "3": {
+        "crop": [
+          1246,
+          998,
+          342,
+          82
+        ],
+        "start": 0,
+        "end": 2.2199999999999998,
+        "handCoverage": 1.0,
+        "bothCoverage": 0.6785714285714286,
+        "frontality": 0.3484178424081986,
+        "poseCoverage": 1.0,
+        "area": 0.5996855709876543,
+        "duration": 2.24,
+        "score": 2.8221883322400223
+      }
+    }
+  },
+  "house": {
+    "take": 2,
+    "source": "MVI_3267.MOV",
+    "crop": [
+      1308,
+      1048,
+      290,
+      28
+    ],
+    "start": 0.18000000000000005,
+    "end": 2.46,
+    "handCoverage": 0.8205128205128205,
+    "bothCoverage": 0.7435897435897436,
+    "frontality": 0.15883086831569657,
+    "poseCoverage": 1.0,
+    "area": 0.6610648148148148,
+    "duration": 3.12,
+    "frameCount": 68,
+    "handsUsed": "both",
+    "trackedFrames": 55,
+    "candidates": {
+      "1": {
+        "crop": [
+          1302,
+          1042,
+          286,
+          30
+        ],
+        "start": 0,
+        "end": 2.14,
+        "handCoverage": 0.7741935483870968,
+        "bothCoverage": 0.6774193548387096,
+        "frontality": 0.30007303910527133,
+        "poseCoverage": 1.0,
+        "area": 0.6542650462962963,
+        "duration": 2.44,
+        "score": 2.589767472854878
+      },
+      "2": {
+        "crop": [
+          1308,
+          1048,
+          290,
+          28
+        ],
+        "start": 0.18000000000000005,
+        "end": 2.46,
+        "handCoverage": 0.8205128205128205,
+        "bothCoverage": 0.7435897435897436,
+        "frontality": 0.15883086831569657,
+        "poseCoverage": 1.0,
+        "area": 0.6610648148148148,
+        "duration": 3.12,
+        "score": 2.7738175574161987
+      },
+      "3": {
+        "crop": [
+          1300,
+          1040,
+          292,
+          30
+        ],
+        "start": 0.26,
+        "end": 2.54,
+        "handCoverage": 0.8157894736842105,
+        "bothCoverage": 0.7368421052631579,
+        "frontality": 0.20081506376812805,
+        "poseCoverage": 1.0,
+        "area": 0.6520061728395061,
+        "duration": 3.0,
+        "score": 2.750939374949061
+      }
+    }
+  }
+}
