@@ -160,3 +160,12 @@
 .sign-replay-status { display: grid; place-items: center; padding: 8px; color: var(--ink); background: #e0f0e8; font-size: 12px; text-align: center; }
 .sign-credits { width: min(calc(100% - 32px), 720px); margin: 24px auto 0; padding-bottom: 12px; color: #386858; font-size: 12px; line-height: 1.5; }
 .sign-credits a { color: inherit; text-underline-offset: 2px; }
+.editor-panel { width: min(100%, 810px); margin: 0 auto; }
+.editor-panel h1 { margin: 12px 0; }
+.editor-picker { display: flex; align-items: center; gap: 9px; margin-block: 12px; }
+.editor-picker select { min-height: 40px; padding: 0 10px; border: 1px solid #92b8a3; border-radius: 8px; }
+.editor-timeline { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin: 14px 0; }
+.editor-timeline input { grid-column: 1 / -1; width: 100%; margin: 0; }
+.editor-actions, .editor-keyframes li { display: flex; gap: 8px; flex-wrap: wrap; }
+.editor-keyframes { display: grid; gap: 8px; padding: 0; }
+.editor-status { font-size: 14px; color: var(--muted); }
