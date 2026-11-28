@@ -1,3 +1,5 @@
+import { createPracticePose } from './practicePose.js'
+import { HOLD_MS } from '../handIdentity.js'
 import { Quaternion, Vector3 } from 'three'
 import { applyPalmFrame, updateHandRig } from './poseSolver.js'
 
@@ -21,6 +23,10 @@ export function createTrackedHand(rig, material, pose) {
   let consumedMs = null
   let validAt = null
   let accepted = false
+  let livePose
+  const cuffPosition = cuff.position.clone()
+  const local = new Vector3()
+  let positioned = false
   return {
     label, cuff, wrist, segments,
     isVisible: () => material.visible,
@@ -32,10 +38,46 @@ export function createTrackedHand(rig, material, pose) {
       }
       return points
     },
+    practiceRatios(profile) {
+      if (!profile) return null
+      const bind = this.getBindPoints()
+      const width = bind[5].distanceTo(bind[17])
+      return Object.fromEntries(segments.map(({from,to}) => [from,
+        profile[from] * width / bind[from].distanceTo(bind[to])]))
+    },
+    updatePractice(track, now, delta, ratios, placement) {
+      if (!track) {
+        if (positioned) setHandOpacity(material, 0)
+        return
+      }
+      livePose ??= createPracticePose(rig)
+      if (track.reassigned && consumedMs !== track.lastSeenMs) {
+        livePose.reset()
+        positioned = false
+      }
+      if (track.detected && now - track.receivedMs <= HOLD_MS) {
+        if (livePose.update(track.worldLandmarks, ratios, delta)) {
+          validAt = track.receivedMs
+          consumedMs = track.lastSeenMs
+          if (placement) {
+            local.set(...placement)
+            if (positioned) cuff.position.lerp(cuff.parent.worldToLocal(local), 1 - Math.exp(-18 * delta))
+            else cuff.position.copy(cuff.parent.worldToLocal(local))
+            cuff.updateWorldMatrix(false, true)
+          }
+          positioned = true
+        }
+      }
+      const opacity = validAt === null ? 1 : Math.max(0, 1 - Math.max(0, now - validAt - HOLD_MS) / 180)
+      setHandOpacity(material, opacity)
+    },
     setTrackingActive(active) {
       consumedMs = null
       validAt = null
       accepted = false
+      positioned = false
+      livePose?.reset()
+      cuff.position.copy(cuffPosition)
       setHandOpacity(material, 1)
       if (!active) {
         pose?.reset()

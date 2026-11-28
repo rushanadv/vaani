@@ -1,3 +1,5 @@
+import { HOLD_MS } from './handIdentity.js'
+import { FINGERS } from './practiceTracking.js'
 import { useEffect, useRef, useState } from 'react'
 
 const DEBUG_REFRESH_MS = 150
@@ -17,14 +19,14 @@ export function TrackingDebug({ handsRef, metricsRef, status }) {
 
   useEffect(() => {
     function update() {
-      const { render, inference, mode } = metricsRef.current
+      const { render, inference, latency, mode } = metricsRef.current
       const number = (value) => value === undefined ? '—' : value.toFixed(1)
-      fps.current.textContent = `${number(render.fps)} render FPS · ${number(inference.fps)} inference FPS · ${number(inference.meanMs)} ms${mode ? ` · ${mode}` : ''}`
+      fps.current.textContent = `${number(render.fps)} render FPS · ${number(inference.fps)} inference FPS · ${number(inference.meanMs)} ms infer · ${number(latency?.meanMs)} ms latency${mode ? ` · ${mode}` : ''}`
       const hands = handsRef.current
       const now = performance.now()
       for (const [label, element] of [['Left', left.current], ['Right', right.current]]) {
         const track = hands[label]
-        element.dataset.detected = String(Boolean(track?.detected))
+        element.dataset.detected = String(Boolean(track?.detected && now - track.receivedMs <= HOLD_MS))
         element.title = track?.detected ? 'Hand detected' : 'Hand not detected'
         element.setAttribute('aria-label', `${label} hand: ${element.title}`)
       }
@@ -34,9 +36,9 @@ export function TrackingDebug({ handsRef, metricsRef, status }) {
           const track = hands[side]
           if (!track) return `${side} · awaiting first pose`
           const source = track.rawSide ?? 'Unknown'
-          const { accepted, validAt, opacity, sampleMs } = track.poseStatus ?? {}
-          const age = validAt == null ? 'never' : Math.round(now - validAt) + ' ms ago'
-          return `${track.detected ? source : '—'} → ${side} · ${track.detected && sampleMs !== track.lastSeenMs ? 'pending' : accepted ? 'accepted' : 'no pose'}\n  Last valid ${age} · opacity ${(opacity ?? 1).toFixed(2)}`
+          const age = Math.max(0, Math.round(now - track.receivedMs))
+          const segments = track.fingerQuality.map((value, i) => `${FINGERS[i]} ${Math.round(value * 100)}%`).join(' · ')
+          return `${source} → ${side} · ${age} ms ago\n  ${segments}`
         }).join('\n')
         raw.current.textContent = `Raw ${detections.length} · ${detections.join(', ') || '—'}\n${routing}`
       }
@@ -48,19 +50,19 @@ export function TrackingDebug({ handsRef, metricsRef, status }) {
 
   return (
     <aside className="tracking-debug" aria-label="Tracking debug">
-      <div className="debug-title">Tracking</div>
+      <div className="debug-title" title="Finger percentages reflect valid landmark segments. MediaPipe provides a confidence score for the hand, not each finger.">Tracking · finger quality</div>
       <div className="debug-values">
 
         <span className="hand-readout" ref={left}>Left</span>
         <span className="hand-readout" ref={right}>Right</span>
       </div>
       <p className="tracking-raw" ref={fps} aria-label="Render and inference timing" />
-      {import.meta.env.DEV && <pre className="tracking-raw" ref={raw} aria-label="Raw label, resolved hand and time since detection" />}
+      <pre className="tracking-raw" ref={raw} aria-label="Hand labels and finger tracking quality" />
     </aside>
   )
 }
 
-export function CameraPanel({ videoRef, status, message, onToggle }) {
+export function CameraPanel({ videoRef, status, message, onToggle, debug, handsRef, onCalibrate }) {
   const [rawPreview, setRawPreview] = useState(false)
   const active = status === 'starting' || status === 'loading' || status === 'live'
   const showVideo = status === 'loading' || status === 'live'
@@ -71,6 +73,7 @@ export function CameraPanel({ videoRef, status, message, onToggle }) {
       {message && <p className="camera-error" role="alert">{message}</p>}
       <div className="camera-preview">
         <video ref={videoRef} data-mirrored={!rawPreview} className={showVideo ? 'is-visible' : ''} muted playsInline aria-label={rawPreview ? "Raw webcam preview" : "Mirrored webcam preview"} />
+        {debug && showVideo && <LandmarkOverlay videoRef={videoRef} handsRef={handsRef} mirrored={!rawPreview} />}
         {!showVideo && <span className="camera-icon" aria-hidden="true" />}
       </div>
       {import.meta.env.DEV && showVideo && (
@@ -79,10 +82,46 @@ export function CameraPanel({ videoRef, status, message, onToggle }) {
           {rawPreview ? 'Raw preview' : 'Selfie preview'}
         </button>
       )}
+      {status === 'live' && <button className="camera-toggle preview-toggle" onClick={onCalibrate}>Calibrate</button>}
       <div className="camera-toolbar">
         <span className="camera-status" data-live={status === 'live'} role="status">{CAMERA_STATUS[status]}</span>
         <button className="camera-toggle" data-active={active} onClick={onToggle}>{buttonText}</button>
       </div>
     </aside>
   )
+}
+
+
+function LandmarkOverlay({ videoRef, handsRef, mirrored }) {
+  const canvas = useRef(null)
+  useEffect(() => {
+    const context = canvas.current.getContext('2d')
+    let id
+    function draw(now) {
+      id = requestAnimationFrame(draw)
+      const video = videoRef.current
+      if (!video?.videoWidth) return
+      const { width, height } = canvas.current
+      const ratio = Math.min(width / video.videoWidth, height / video.videoHeight)
+      const fitW = video.videoWidth * ratio, fitH = video.videoHeight * ratio
+      context.clearRect(0, 0, width, height)
+      for (const track of Object.values(handsRef.current)) {
+        if (now - track.receivedMs > HOLD_MS) continue
+        context.fillStyle = track.side === 'Left' ? '#92f8c8' : '#ffbc81'
+        for (const point of track.imageLandmarks) {
+          context.beginPath()
+          context.arc((width - fitW) / 2 + point.x * fitW, (height - fitH) / 2 + point.y * fitH, 2.7, 0, Math.PI * 2)
+          context.fill()
+        }
+      }
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      canvas.current.width = Math.max(1, Math.round(entry.contentRect.width))
+      canvas.current.height = Math.max(1, Math.round(entry.contentRect.height))
+    })
+    observer.observe(canvas.current)
+    id = requestAnimationFrame(draw)
+    return () => { observer.disconnect(); cancelAnimationFrame(id) }
+  }, [videoRef, handsRef])
+  return <canvas ref={canvas} className="camera-landmarks" data-mirrored={mirrored} aria-hidden="true" />
 }
