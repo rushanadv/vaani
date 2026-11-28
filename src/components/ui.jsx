@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { animate, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
 import { BookOpen, Check, CircleAlert, Flame, Gamepad2, Hand, Sparkles, X } from 'lucide-react'
 import { useProgress } from '../state/progress.js'
 import { levels } from '../data/curriculum.js'
+
+export const CINEMATIC_EASE = [0.22, 1, 0.36, 1]
 
 export function CountUp({ value }) {
   const text = useRef(null), shown = useRef(0)
@@ -121,7 +123,7 @@ export function AppShell({ path, go, children }) {
         <i><b style={{ '--depth': completed / levels.length }} /></i>
       </div>
       <div className="app-top-inner">
-        <a className="app-brand" href="/learn" onClick={link('/learn')}><span><Hand size={22}/></span><strong>Hand Mirror</strong></a>
+        <a className="app-brand" href="/" onClick={link('/')}><span><Hand size={22}/></span><strong>Hand Mirror</strong></a>
         <nav aria-label="Main navigation" className="app-links">
           <PillButton href="/learn" aria-current={path === '/learn' || path.startsWith('/level/') ? 'page' : undefined} onClick={link('/learn')}><BookOpen size={16} />Learn</PillButton>
           <PillButton href="/practice" aria-current={path === '/practice' ? 'page' : undefined} onClick={link('/practice')}><Hand size={16} />Practice</PillButton>
@@ -135,9 +137,12 @@ export function AppShell({ path, go, children }) {
         </div>
       </div>
     </header>
-    <motion.div className="app-content" key={path}
-      initial={reduced ? false : { opacity: 0, y: 7, filter: 'blur(3px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
-      transition={{ duration: .24, ease: 'easeOut' }}>{children}</motion.div>
+    <AnimatePresence mode="popLayout">
+      <motion.div className="app-content" key={path}
+        initial={reduced ? false : { opacity: 0, y: 12, scale: 1.012, filter: 'blur(7px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none', transform: 'none' } }}
+        exit={reduced ? undefined : { opacity: 0, scale: .99, transition: { duration: .24 } }}
+        transition={{ duration: reduced ? 0 : .6, ease: CINEMATIC_EASE }}>{children}</motion.div>
+    </AnimatePresence>
   </div>
 }

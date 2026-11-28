@@ -1,6 +1,6 @@
 .light-stage {
   isolation: isolate;
-  min-height: 460px;
+  min-height: 540px;
   overflow: hidden;
   background: radial-gradient(ellipse at 52% 53%, #305e50 0%, #1b3e38 36%, #112b2a 67%, #0b2023 100%);
 }
@@ -47,7 +47,7 @@
   left: 10px;
   color: #daeee6;
   text-shadow: 0 1px 5px #142d29;
-  font-size: 10px;
+  font-size: var(--type-xs);
   pointer-events: none;
 }
 .light-stage + .match-card .sub-score { font: italic 600 1.27rem/.95 var(--display); color: var(--heading); }
