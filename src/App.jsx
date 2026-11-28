@@ -1,104 +1,84 @@
-import { useEffect, useRef, useState } from 'react'
-import { CameraPanel, TrackingDebug } from './CameraPanel.jsx'
-import { useHandTracking } from './useHandTracking.js'
-import HandScene from './HandScene.jsx'
-import { WristDiagnostics } from './WristDiagnostics.jsx'
-import { GESTURE_LABELS } from './gestureFixtures.js'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { levels } from './data/curriculum.js'
+import { useProgress } from './state/progress.js'
+import LevelMap from './learn/LevelMap.jsx'
+import LevelPlayer from './learn/LevelPlayer.jsx'
 import './styles.css'
+import './learn/levels.css'
 
-const MODEL_SOURCE = 'https://sketchfab.com/3d-models/free-pack-vr-hands-rigged-b3b8309e59c748e3956531c8f57dd233'
-const MODEL_LICENSE = 'https://creativecommons.org/licenses/by/4.0/'
+const PracticeStudio = lazy(() => import('./PracticeStudio.jsx'))
+
+function ProgressDevPanel({ sessions }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    function toggle(event) {
+      if (!event.repeat && !event.metaKey && !event.altKey && !event.ctrlKey &&
+        event.key.toLowerCase() === 'd' && !event.target.closest?.('input, textarea, [contenteditable]') &&
+        location.pathname !== '/drive') setOpen(value => !value)
+    }
+    window.addEventListener('keydown', toggle)
+    return () => window.removeEventListener('keydown', toggle)
+  }, [])
+  return open && <aside className="progress-dev" aria-label="Progress developer tools">
+    <button onClick={() => { if (window.confirm('Reset all learning progress?')) { sessions.current = {}; useProgress.getState().reset(); window.location.assign('/learn') } }}>Reset progress</button>
+    <button onClick={() => useProgress.getState().addXP(30)}>Add 30 XP</button>
+    <button onClick={() => useProgress.getState().unlockAll()}>Unlock all levels</button>
+  </aside>
+}
 
 export default function App() {
-  const [modelChoice, setModelChoice] = useState('realistic')
-  const [showSkeleton, setShowSkeleton] = useState(false)
-  const [fingerOverlay, setFingerOverlay] = useState(false)
-  const [diagnostics, setDiagnostics] = useState(null)
-  const [cameraRequest, setCameraRequest] = useState(null)
-  const videoRef = useRef(null)
-  const fixtureOverlay = import.meta.env.DEV && Boolean(diagnostics &&
-    Object.values(diagnostics).some((pose) => pose in GESTURE_LABELS))
-  const showFingers = import.meta.env.DEV && (fingerOverlay || fixtureOverlay)
-  const tracking = useHandTracking(videoRef, cameraRequest)
-
-  function toggleCamera() {
-    const start = !cameraRequest || tracking.status === 'error'
-    setCameraRequest(start ? Symbol('camera request') : null)
-  }
-
-  function toggleDiagnostics() {
-    setCameraRequest(null)
-    setDiagnostics((poses) => poses ? null : { Left: 'front', Right: 'front' })
-  }
+  const [path, setPath] = useState(location.pathname)
+  const sessions = useRef({})
+  const mapScroll = useRef(null)
+  const practiceReturn = useRef('/learn')
+  const level = levels.find(level => path === `/level/${level.id}`)
+  const status = useProgress(state => level ? state.levels[level.id].status : null)
 
   useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key.toLowerCase() === 's' && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        setShowSkeleton((visible) => !visible)
-      }
+    const update = () => setPath(location.pathname)
+    const syncDay = () => useProgress.getState().syncDay()
+    if (location.pathname === '/') {
+      history.replaceState(null, '', '/learn')
+      update()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    history.scrollRestoration = 'manual'
+    syncDay()
+    const timer = window.setInterval(syncDay, 60_000)
+    window.addEventListener('popstate', update)
+    window.addEventListener('focus', syncDay)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('popstate', update)
+      window.removeEventListener('focus', syncDay)
+    }
   }, [])
 
-  return (
-    <main className="studio">
-      <header className="studio-header">
-        <div className="studio-brand">
-          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-          <h1>Hand Mirror</h1>
-        </div>
-        <div className="studio-controls">
-          <select className="model-select" aria-label="Hand model" value={modelChoice}
-            onChange={(event) => setModelChoice(event.target.value)}>
-            <option value="polyone">PolyOne hands</option>
-            <option value="realistic">Realistic hands</option>
-          </select>
-          {import.meta.env.DEV && (
-            <>
-              <button className="skeleton-toggle" aria-pressed={Boolean(diagnostics)} onClick={toggleDiagnostics}>
-                Wrist test
-              </button>
-              <button className="skeleton-toggle" aria-pressed={showFingers} disabled={fixtureOverlay}
-                onClick={() => setFingerOverlay((shown) => !shown)}>
-                Finger overlay
-              </button>
-            </>
-          )}
-          <button className="skeleton-toggle" aria-pressed={showSkeleton} aria-keyshortcuts="S"
-            onClick={() => setShowSkeleton((visible) => !visible)}>
-            <span>Skeleton</span><kbd>S</kbd>
-          </button>
-        </div>
-      </header>
-      <section className="stage" aria-label="Interactive 3D hand model">
-        <HandScene recordRender={tracking.recordRender} modelChoice={modelChoice} showSkeleton={showSkeleton} handsRef={tracking.handsRef} cameraActive={['starting', 'loading', 'live'].includes(tracking.status)} diagnostics={diagnostics} showFingers={showFingers} />
-        <div className="stage-decoration" aria-hidden="true">
-          <i /><i /><i /><i />
-        </div>
-        <TrackingDebug {...tracking} />
-        {showFingers && (
-          <aside className="finger-legend" aria-label="Finger overlay legend">
-            <span>Rig bones</span><span>Landmark directions</span>
-          </aside>
-        )}
-        {import.meta.env.DEV && diagnostics ? (
-          <WristDiagnostics poses={diagnostics}
-            onChange={(side, pose) => setDiagnostics((current) => ({ ...current, [side]: pose }))} />
-        ) : (
-          <CameraPanel videoRef={videoRef} status={tracking.status} message={tracking.message} onToggle={toggleCamera} />
-        )}
-        <p className="orbit-hint">Drag to orbit <span aria-hidden="true">·</span> Scroll to zoom</p>
-      </section>
-      <footer className="credit">
-        {modelChoice === 'realistic' ? (
-          <>Hand models: <a href="https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e">Rigged hand</a> by Elena FF,{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Supplied left asset mirrored.</>
-        ) : (
-          <>Hand models: <a href={MODEL_SOURCE}>"Free Pack - VR Hands (Rigged)"</a> by PolyOne Studio (Sketchfab),{' '}
-            <a href={MODEL_LICENSE}>CC BY</a>.</>
-        )}
-      </footer>
-    </main>
-  )
+  function go(next) {
+    if (next === path) return
+    if (path === '/learn') mapScroll.current = window.scrollY
+    history.pushState(null, '', next)
+    window.scrollTo(0, 0)
+    setPath(next)
+  }
+
+  let screen
+  if (path === '/practice') {
+    screen = <Suspense fallback={<p className="learn-loading">Loading webcam practice…</p>}>
+      <PracticeStudio onBack={() => go(practiceReturn.current)} />
+    </Suspense>
+  } else if (level && status !== 'locked') {
+    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} onPractice={id => {
+      practiceReturn.current = `/level/${id}`
+      go('/practice')
+    }} />
+  } else {
+    screen = <LevelMap go={url => { practiceReturn.current = '/learn'; go(url) }} sessions={sessions}
+      scrollPosition={mapScroll.current} saveScroll={value => { mapScroll.current = value }} />
+  }
+
+  return <MotionConfig reducedMotion="user">
+    {screen}
+    {import.meta.env.DEV && path !== '/drive' && <ProgressDevPanel sessions={sessions} />}
+  </MotionConfig>
 }

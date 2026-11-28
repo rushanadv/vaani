@@ -33,7 +33,9 @@ function cameraError(error) {
   }
 }
 
-export function useHandTracking(videoRef, request) {
+export function useHandTracking(videoRef, request, onFrame) {
+  const frameListener = useRef(onFrame)
+  frameListener.current = onFrame
   const handsRef = useRef({})
   const metricsRef = useRef({ render: {}, inference: {}, mode: null })
   const recordRender = (now) => recordRate(metricsRef.current.render, now)
@@ -96,6 +98,7 @@ export function useHandTracking(videoRef, request) {
         metricsRef.current.raw = result.landmarks.map((_, i) => result.handedness[i]?.[0]?.categoryName ?? '?')
         handsRef.current = resolveHands(result, handsRef.current, now, receivedMs)
         recordRate(metricsRef.current.inference, performance.now(), inferenceMs)
+        frameListener.current?.(handsRef.current, now)
 
         if (!isLive) {
           isLive = true

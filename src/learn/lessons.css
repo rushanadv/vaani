@@ -1,0 +1,29 @@
+.lesson-list { width: min(calc(100% - 28px), 780px); margin: auto; padding-bottom: 32px; color: #f8f1df; }
+.lesson-list header { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #454542; }
+.lesson-list button, .lesson-work button {
+  min-height: 40px; padding: 6px 13px; border: 1px solid #66564e; border-radius: 6px;
+  background: #2e2b2a; color: #fff0d8; cursor: pointer;
+}
+.lesson-list button:disabled { opacity: .57; cursor: default; }
+.lesson-list-heading { padding: 26px 0 18px; }
+.lesson-list-heading span, .lesson-work small {
+  color: #f5bb7c; text-transform: uppercase; font: 12px ui-monospace, monospace; letter-spacing: .12em;
+}
+.lesson-list h1 { font-size: clamp(38px, 7vw, 72px); letter-spacing: -.065em; margin: 0; }
+.lesson-list p { margin: 6px 0 0; color: #c6b7ab; }
+.lesson-list ol { margin: 0; padding: 0; list-style: none; border: 1px solid #454542; border-radius: 9px; overflow: hidden; }
+.lesson-list li { display: grid; align-items: center; grid-template-columns: 30px 1fr auto; gap: 9px; padding: 12px; background: #222120; }
+.lesson-list li + li { border-top: 1px solid #454542; }
+.lesson-number { font: 13px ui-monospace, monospace; color: #f5bb7c; }
+.lesson-list li small { display: block; color: #c6b7ab; margin-top: 4px; }
+.lesson-chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 18px; }
+.lesson-chapters div { display: grid; gap: 4px; padding: 10px; border: 1px solid #454542; border-radius: 6px; }
+.lesson-chapters span { color: #b5a59a; font-size: 12px; }
+.lesson-chapters strong { font-size: 14px; }
+.lesson-studio { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.lesson-work { margin-bottom: 13px; background: #252125; border: 1px solid #504246; border-radius: 8px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lesson-work h2 { font-size: clamp(18px, 3vw, 26px); line-height: 1.13; margin: 4px 0; }
+.lesson-work p { margin: 0; color: #e2d6d3; font-size: 14px; }
+@media (max-width: 580px) {
+  .lesson-chapters { grid-template-columns: repeat(2, 1fr); }
+}
