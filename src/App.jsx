@@ -7,6 +7,7 @@ import LevelPlayer from './learn/LevelPlayer.jsx'
 import './styles.css'
 import './learn/levels.css'
 
+const DrivingMode = lazy(() => import('./driving/DrivingMode.jsx'))
 const PracticeStudio = lazy(() => import('./PracticeStudio.jsx'))
 
 function ProgressDevPanel({ sessions }) {
@@ -63,7 +64,11 @@ export default function App() {
   }
 
   let screen
-  if (path === '/practice') {
+  if (path === '/drive') {
+    screen = <Suspense fallback={<p className="learn-loading">Loading Drive mode…</p>}>
+      <DrivingMode onBack={() => go('/learn')} />
+    </Suspense>
+  } else if (path === '/practice') {
     screen = <Suspense fallback={<p className="learn-loading">Loading webcam practice…</p>}>
       <PracticeStudio onBack={() => go(practiceReturn.current)} />
     </Suspense>

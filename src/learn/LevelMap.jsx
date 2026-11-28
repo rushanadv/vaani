@@ -148,6 +148,7 @@ export default function LevelMap({ go, scrollPosition, saveScroll, sessions }) {
         <ProgressBar />
         <nav aria-label="Practice navigation">
           <a href="/practice" onClick={event => { event.preventDefault(); open('/practice') }}>Free Practice</a>
+          <a href="/drive" onClick={event => { event.preventDefault(); open('/drive') }}>Drive mode</a>
         </nav>
       </div>
     </header>

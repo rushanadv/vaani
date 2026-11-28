@@ -1,0 +1,29 @@
+.drive { background: #333b3c; color: #fff0df; }
+.drive-stage { position: relative; width: 100%; height: 100svh; overflow: hidden; isolation: isolate; }
+.drive-nav { position: absolute; inset: 13px 14px auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.drive button {
+  min-height: 40px; padding: 6px 11px; border: 1px solid #a39a87; border-radius: 6px;
+  background: #1d2529eb; color: #fff0df; font-size: 13px; cursor: pointer;
+}
+.drive button:hover, .drive button:focus-visible { border-color: #ffcd91; }
+.drive button:focus-visible { outline-color: #ffcd91; }
+.drive-key { color: #ffc88c; }
+.drive-hint, .drive-fallback {
+  position: absolute; margin: 0; padding: 8px 11px; border-radius: 5px;
+  color: #fff0df; background: #1d2529e8; font-size: 13px; pointer-events: none;
+}
+.drive-hint { bottom: 16px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.drive-fallback { top: 100px; left: 14px; }
+.drive-touch, .drive-touch-hint { display: none; }
+@media (any-pointer: coarse), (max-width: 640px) {
+  .drive-touch {
+    position: absolute; inset: auto 9px 9px; display: flex; justify-content: space-between; gap: 4px; pointer-events: none;
+  }
+  .drive-steering, .drive-pedals { display: flex; gap: 5px; }
+  .drive-touch button { touch-action: none; pointer-events: auto; user-select: none; min-width: 44px; min-height: 48px; padding: 5px; font-size: 12px; }
+  .drive-touch button[data-held=true], .drive-touch button:active { background: #ffc484; color: #231a15; }
+  .drive-steering button { font-size: 19px; }
+  .drive-hint { bottom: 66px; }
+  .drive-hint .drive-key { display: none; }
+  .drive-touch-hint { display: inline; }
+}
