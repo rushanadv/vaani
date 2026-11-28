@@ -110,6 +110,9 @@ export function createTrackedHand(rig, material, pose) {
       setHandOpacity(material, landmarks ? 1 : 0)
       if (landmarks) updateHandRig(rig, landmarks, 1)
     },
+    setRecordedOpacity(opacity) {
+      setHandOpacity(material, opacity)
+    },
     applyFixture(landmarks) {
       if (pose) pose.fixture(landmarks)
       else updateHandRig(rig, landmarks, 1)

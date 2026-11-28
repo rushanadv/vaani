@@ -115,7 +115,13 @@ export function createRealisticAdapter(assets) {
     skin.material = material
     skin.frustumCulled = false
     const pose = createRealisticPose(rig, animations.find(({ name }) => name === 'Open/Close'))
-    return createTrackedHand(rig, material, pose)
+    return {
+      ...createTrackedHand(rig, material, pose),
+      sampleRecording(landmarks, timestamp, delta) {
+        const accepted = pose.accept(landmarks, timestamp)
+        if (accepted) pose.display(delta, timestamp === 0)
+      },
+    }
   })
   mount.updateMatrixWorld(true)
   return { mount, hands, dispose: () => materials.forEach((material) => material.dispose()) }

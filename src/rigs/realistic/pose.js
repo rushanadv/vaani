@@ -20,6 +20,8 @@ const FLIP_CONFIRM_MS = 180
 const MIN_PALM_WIDTH_SQ = 0.008 ** 2
 const CURL_LIMITS = [[-30, 105], [-6, 120], [-5, 105]].map((range) => range.map(MathUtils.degToRad))
 const SPREAD_LIMITS = [45, 12, 10].map(MathUtils.degToRad)
+const THUMB_CURL_LIMITS = [[-40, 75], [-20, 85], [-18, 90]].map((range) => range.map(MathUtils.degToRad))
+const THUMB_SPREAD_LIMITS = [55, 24, 15].map(MathUtils.degToRad)
 const FIST_ANGLE = MathUtils.degToRad(56)
 
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle))
@@ -161,6 +163,14 @@ export function createRealisticPose(rig, clip) {
           angles.curl = previous.curl + clamp(wrap(angles.curl - previous.curl), min, Math.min(max, segment.closeLimit))
           const spreadLimit = pinch && finger.name === 'index' ? Math.max(SPREAD_LIMITS[i], 0.35) : SPREAD_LIMITS[i]
           angles.spread = previous.spread + clamp(angles.spread - previous.spread, -spreadLimit, spreadLimit)
+        } else {
+          const previous = i === 0 ? segment.restAngles : finger.segments[i - 1].target
+          const neutralCurl = segment.restAngles.curl - (i === 0 ? segment.restAngles.curl : finger.segments[i - 1].restAngles.curl)
+          const neutralSpread = segment.restAngles.spread - (i === 0 ? segment.restAngles.spread : finger.segments[i - 1].restAngles.spread)
+          const [min, max] = THUMB_CURL_LIMITS[i]
+          const spread = THUMB_SPREAD_LIMITS[i]
+          angles.curl = previous.curl + neutralCurl + clamp(wrap(angles.curl - previous.curl - neutralCurl), min, max)
+          angles.spread = previous.spread + neutralSpread + clamp(angles.spread - previous.spread - neutralSpread, -spread, spread)
         }
         if (Math.abs(wrap(angles.curl - segment.target.curl)) > STILL_JOINT) segment.target.curl = angles.curl
         if (Math.abs(angles.spread - segment.target.spread) > STILL_JOINT) segment.target.spread = angles.spread
