@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { generateExercises, levels, signs } from '../data/curriculum.js'
 import { useProgress } from '../state/progress.js'
-import { CountUp, Ring } from './LevelMap.jsx'
+import { CountUp, GlassCard, PillButton, Ring, Toast } from '../components/ui.jsx'
+import { ArrowLeft, Hand, Star, Trophy } from 'lucide-react'
 import SignPreview, { SignCredits } from './SignPreview.jsx'
 
 const SPEED_SECONDS_PER_SIGN = 6
@@ -47,22 +48,24 @@ function SpeedClock({ total, existing, active, saveTime, expire }) {
 
 function Results({ result, onContinue, onRetry }) {
   const reduced = useReducedMotion()
-  return <section className="level-result" aria-label="Level results">
+  return <GlassCard as="section" className="level-result" aria-label="Level results">
+    {!reduced && <div className="result-burst" aria-hidden="true">{Array.from({length: 11}, (_, i) => <i key={i} style={{ '--i': i }} />)}</div>}
+    <div className="result-icon"><Trophy size={35} strokeWidth={1.5} /></div>
     <p className="level-eyebrow">Results</p>
     <h1>Level complete!</h1>
     <div className="result-stars" aria-label={`${result.stars} out of 3 stars`}>
       {[1, 2, 3].map(i => <motion.span key={i} aria-hidden="true" data-earned={i <= result.stars}
         initial={reduced || i > result.stars ? false : { opacity: 0, scale: 0.65 }}
-        animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduced ? 0 : (i - 1) * 0.16 }}>★</motion.span>)}
+        animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduced ? 0 : (i - 1) * 0.16 }}><Star size="1em" fill="currentColor" strokeWidth={0}/></motion.span>)}
     </div>
     <dl className="result-stats">
       <div><dt>Accuracy</dt><dd>{Math.round(result.accuracy * 100)}%</dd></div>
       <div><dt>XP earned</dt><dd>+<CountUp value={result.xp} /></dd></div>
       <div><dt>{result.streakChanged ? 'Streak updated' : 'Current streak'}</dt><dd>{result.streakDays} {result.streakDays === 1 ? 'day' : 'days'}</dd></div>
     </dl>
-    <button className="learn-primary" onClick={onContinue}>Continue</button>
-    <button className="learn-secondary" onClick={onRetry}>Practice again</button>
-  </section>
+    <PillButton variant="primary" onClick={onContinue}>Continue</PillButton>
+    <PillButton onClick={onRetry}>Practice again</PillButton>
+  </GlassCard>
 }
 
 export default function LevelPlayer({ level, sessions, go, onPractice }) {
@@ -164,18 +167,21 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
 
   return <main className="level-page">
     <header className="player-header">
-      <button className="learn-secondary" onClick={() => leave(() => go('/learn'))}>← Exit</button>
+      <PillButton onClick={() => leave(() => go('/learn'))}><ArrowLeft size={17}/> Exit</PillButton>
       <progress aria-label="Exercise progress" value={result ? 1 : run.index / run.queue.length} max="1" />
       <span>{result ? 'Finished' : `${run.index + 1} / ${run.queue.length}`}</span>
     </header>
     {result ? <Results result={result} onContinue={continueCourse} onRetry={retry} /> :
-      <section className="exercise-panel">
+      <GlassCard as="section" className="exercise-panel">
         <div className="exercise-top">
           <p className="level-eyebrow">{level.title}{completed ? ' · Practice' : ''}{exercise.retry ? ' · Retry' : ''}</p>
           {isSpeed && <SpeedClock key={`${round}-${run.index}`} total={exercise.signIds.length * SPEED_SECONDS_PER_SIGN}
             existing={run.speedRemaining} active={!feedback} saveTime={saveSpeedTime} expire={expire} />}
         </div>
-        <h1>{instructions[exercise.type]}</h1>
+        <div className="exercise-title">
+          <motion.span className="exercise-disc" layoutId={`level-disc-${level.id}`}><Hand size={25} strokeWidth={1.5}/></motion.span>
+          <h1>{instructions[exercise.type]}</h1>
+        </div>
         {['watch', 'copy', 'recognize'].includes(exercise.type) && <SignPreview key={signId} sign={sign} showName={!sign.videoUrl || exercise.type !== 'recognize'} />}
         {['recall', 'speed'].includes(exercise.type) && <p className="exercise-word">{sign.name}</p>}
         {isSpeed && <p className="exercise-detail">Sign {run.speedIndex + 1} of {exercise.signIds.length}</p>}
@@ -195,13 +201,13 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
           </div>
         </>}
         {feedback && <div className="exercise-feedback" data-passed={feedback.passed}>
-          <p role="status">{feedback.timeout ? 'Time’s up. You’ll retry these signs at the end.'
+          <Toast success={feedback.passed}>{feedback.timeout ? 'Time’s up. You’ll retry these signs at the end.'
             : feedback.passed ? 'Correct!' : exercise.type === 'recognize' ? `The answer is ${sign.name}. You’ll retry it at the end.`
-              : 'You’ll retry this sign at the end.'}</p>
+              : 'You’ll retry this sign at the end.'}</Toast>
           <button className="learn-primary" onClick={() => feedback.timeout ? move({ ...run, index: run.index + 1, speedIndex: 0 }) : advance()}>Continue</button>
         </div>}
-        <button className="practice-link" onClick={() => leave(() => onPractice(level.id))}>Webcam practice</button>
-      </section>}
+        <button className="practice-link" onClick={() => leave(() => onPractice(level.id, { signId, title: level.title, index: run.index, count: run.queue.length }))}>Webcam practice</button>
+      </GlassCard>}
     <SignCredits />
   </main>
 }

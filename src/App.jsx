@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { MotionConfig } from 'framer-motion'
+import { LayoutGroup, MotionConfig } from 'framer-motion'
 import { levels } from './data/curriculum.js'
 import { useProgress } from './state/progress.js'
 import LevelMap from './learn/LevelMap.jsx'
 import LevelPlayer from './learn/LevelPlayer.jsx'
 import './styles.css'
 import './learn/levels.css'
+import './styles/tokens/index.css'
+import './styles/premium.css'
+import { AppShell, GlassCard, PillButton } from './components/ui.jsx'
 
 const DrivingMode = lazy(() => import('./driving/DrivingMode.jsx'))
 const SignEditor = lazy(() => import('./learn/SignEditor.jsx'))
@@ -15,18 +18,18 @@ function ProgressDevPanel({ sessions }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     function toggle(event) {
-      if (!event.repeat && !event.metaKey && !event.altKey && !event.ctrlKey &&
-        event.key.toLowerCase() === 'd' && !event.target.closest?.('input, textarea, [contenteditable]') &&
+      if (!event.repeat && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey &&
+        event.key.toLowerCase() === 'd' && !event.target.closest?.('input, textarea, select, [contenteditable]') &&
         location.pathname !== '/drive') setOpen(value => !value)
     }
     window.addEventListener('keydown', toggle)
     return () => window.removeEventListener('keydown', toggle)
   }, [])
-  return open && <aside className="progress-dev" aria-label="Progress developer tools">
-    <button onClick={() => { if (window.confirm('Reset all learning progress?')) { sessions.current = {}; useProgress.getState().reset(); window.location.assign('/learn') } }}>Reset progress</button>
-    <button onClick={() => useProgress.getState().addXP(30)}>Add 30 XP</button>
-    <button onClick={() => useProgress.getState().unlockAll()}>Unlock all levels</button>
-  </aside>
+  return open && <GlassCard as="aside" className="progress-dev" aria-label="Progress developer tools">
+    <PillButton onClick={() => { if (window.confirm('Reset all learning progress?')) { sessions.current = {}; useProgress.getState().reset(); window.location.assign('/learn') } }}>Reset progress</PillButton>
+    <PillButton onClick={() => useProgress.getState().addXP(30)}>Add 30 XP</PillButton>
+    <PillButton onClick={() => useProgress.getState().unlockAll()}>Unlock all levels</PillButton>
+  </GlassCard>
 }
 
 export default function App() {
@@ -34,6 +37,7 @@ export default function App() {
   const sessions = useRef({})
   const mapScroll = useRef(null)
   const practiceReturn = useRef('/learn')
+  const practiceContext = useRef(null)
   const level = levels.find(level => path === `/level/${level.id}`)
   const status = useProgress(state => level ? state.levels[level.id].status : null)
 
@@ -64,6 +68,14 @@ export default function App() {
     setPath(next)
   }
 
+  function navigate(next) {
+    if (next === '/practice' && next !== path) {
+      practiceReturn.current = '/learn'
+      practiceContext.current = null
+    }
+    go(next)
+  }
+
   let screen
   if (path === '/editor') {
     screen = <Suspense fallback={<p className="learn-loading">Loading sign editor…</p>}>
@@ -75,20 +87,21 @@ export default function App() {
     </Suspense>
   } else if (path === '/practice') {
     screen = <Suspense fallback={<p className="learn-loading">Loading webcam practice…</p>}>
-      <PracticeStudio onBack={() => go(practiceReturn.current)} />
+      <PracticeStudio context={practiceContext.current} onBack={() => go(practiceReturn.current)} />
     </Suspense>
   } else if (level && status !== 'locked') {
-    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} onPractice={id => {
+    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} onPractice={(id, context) => {
+      practiceContext.current = context
       practiceReturn.current = `/level/${id}`
       go('/practice')
     }} />
   } else {
-    screen = <LevelMap go={url => { practiceReturn.current = '/learn'; go(url) }} sessions={sessions}
+    screen = <LevelMap go={navigate} sessions={sessions}
       scrollPosition={mapScroll.current} saveScroll={value => { mapScroll.current = value }} />
   }
 
   return <MotionConfig reducedMotion="user">
-    {screen}
+    <LayoutGroup><AppShell path={path} go={navigate}>{screen}</AppShell></LayoutGroup>
     {import.meta.env.DEV && path !== '/drive' && <ProgressDevPanel sessions={sessions} />}
   </MotionConfig>
 }

@@ -13,11 +13,29 @@ const ACCURACY_WINDOW = 10
 
 const newLevel = status => ({ status, bestStars: 0, bestAccuracy: 0 })
 const initial = () => ({
-  levels: Object.fromEntries(levels.map(({ id }, i) => [id, newLevel(i === 0 ? 'available' : 'locked')])),
+  levels: Object.fromEntries(levels.map(({ id }) => [id, newLevel(id.startsWith('say-hello-') ? 'available' : 'locked')])),
   signs: {},
   totalXP: 0, playerLevel: 1, streakDays: 0, lastActiveDate: null,
   dailyGoalXP: DAILY_GOAL_XP, todayXP: 0, xpDate: null,
 })
+
+function restoreLevels(saved = {}, current) {
+  if (!saved['say-hello-3']) {
+    const completed = id => saved[id]?.status === 'completed' ? saved[id] : undefined
+    saved = {
+      ...saved,
+      'say-hello-2': completed('say-hello-1'),
+      'say-hello-3': completed('say-hello-2'),
+      'family-1': completed('include-family-3'),
+      'family-2': completed('include-family-3'),
+      'family-3': completed('include-family-4'),
+      'family-checkpoint': completed('include-family-4'),
+    }
+  }
+  return Object.fromEntries(Object.entries(current).map(([id, fallback]) => [
+    id, saved[id] && saved[id].status !== 'locked' ? saved[id] : fallback,
+  ]))
+}
 
 export function localDay(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -96,5 +114,8 @@ export const useProgress = create(persist((set, get) => ({
 }), {
   name: 'hand-mirror:curriculum',
   storage: createJSONStorage(() => localStorage),
-  merge: (saved, current) => ({ ...current, ...saved, levels: { ...current.levels, ...saved?.levels } }),
+  merge: (saved, current) => ({
+    ...current, ...saved,
+    levels: restoreLevels(saved?.levels, current.levels),
+  }),
 }))

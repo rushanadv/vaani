@@ -1,0 +1,24 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+:root {
+  --mint-0:#e6f2ee; --mint-1:#cfe6df; --heading:#2f5d52; --body:#4e7f72; --text:#3d695d;
+  --jade:#3fae5a; --jade-ink:#216844; --blush:#f4b6cf; --charcoal:#21332e;
+  --glass:rgba(255,255,255,.55); --glass-line:rgba(255,255,255,.6);
+  --shadow:0 2px 4px #22463909,0 12px 34px #22463912;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --r1:12px; --r2:20px; --pill:999px;
+  --display:'Playfair Display', Georgia, serif; --ui:Inter, system-ui, sans-serif; --mono:'JetBrains Mono',monospace;
+  --type-xs:.71rem; --type-sm:.82rem; --type-base:17px; --type-title:clamp(2.55rem,5vw,4.6rem);
+  font:400 var(--type-base)/1.55 var(--ui); color:var(--text); color-scheme:light; background:var(--mint-1);
+}
+button,input,select { font:inherit; }
+button,select { color:inherit; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid #24775a; outline-offset:4px; }
+a { color:inherit; }
+progress { appearance:none; height:8px; border:0; border-radius:var(--pill); background:#c9e0d6; overflow:hidden; }
+progress::-webkit-progress-bar { background:#c9e0d6; }
+progress::-webkit-progress-value { background:linear-gradient(90deg,#3a9865,#59bb80); border-radius:var(--pill); }
+progress::-moz-progress-bar { background:#3a9865; border-radius:var(--pill); }

@@ -1,0 +1,143 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate, motion, useReducedMotion } from 'framer-motion'
+import { BookOpen, Check, CircleAlert, Flame, Gamepad2, Hand, Sparkles, X } from 'lucide-react'
+import { useProgress } from '../state/progress.js'
+import { levels } from '../data/curriculum.js'
+
+export function CountUp({ value }) {
+  const text = useRef(null), shown = useRef(0)
+  const reduced = useReducedMotion()
+  useEffect(() => {
+    if (reduced) { shown.current = value; if (text.current) text.current.textContent = value; return }
+    const controls = animate(shown.current, value, { duration: .48, onUpdate(number) {
+      shown.current = number
+      if (text.current) text.current.textContent = Math.round(number)
+    } })
+    return () => controls.stop()
+  }, [reduced, value])
+  return <span ref={text} aria-label={String(value)} />
+}
+
+export function Ring({ ratio, children, label }) {
+  return <span className="learn-ring" aria-label={label} role={label ? 'img' : undefined}>
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle className="ring-track" cx="20" cy="20" r="17" />
+      <circle className="ring-fill" cx="20" cy="20" r="17" pathLength="1"
+        strokeDasharray={`${Math.max(0, Math.min(1, ratio))} 1`} />
+    </svg>
+    {children}
+  </span>
+}
+
+export function GlassCard({ as: Tag = 'div', className = '', ...props }) {
+  return <Tag {...props} className={`glass-card ${className}`} />
+}
+
+export function PillButton({ variant = 'secondary', className = '', href, ...props }) {
+  const Tag = href ? 'a' : 'button'
+  return <Tag {...props} {...(href ? { href } : { type: 'button' })} className={`pill pill--${variant} ${className}`} />
+}
+
+export function StatChip({ icon: Icon, children, tone, burst }) {
+  return <div className="stat-chip" data-tone={tone}>
+    {Icon && <Icon size={16} strokeWidth={1.9} aria-hidden="true" />}
+    {children}
+    {burst != null && <motion.span className="xp-burst" key={burst} aria-hidden="true"
+      initial={{ opacity: 0, scale: .3 }} animate={{ opacity: [0, .85, 0], scale: [0.3, 1.5, 2] }} transition={{ duration: .55 }}>
+      <Sparkles size={17} />
+    </motion.span>}
+  </div>
+}
+
+export function SectionTitle({ label, title, children }) {
+  return <div className="section-title">
+    {label && <p className="mono-label">{label}</p>}
+    <h1>{title}</h1>
+    {children}
+  </div>
+}
+
+export function Modal({ title, onClose, children }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    return () => { if (dialog.open) dialog.close() }
+  }, [])
+  return <dialog ref={ref} className="level-card" aria-label={title}
+    onCancel={event => { event.preventDefault(); onClose() }} onClick={event => { if (event.target === ref.current) onClose() }}>
+    <GlassCard className="level-card-content">
+      <PillButton className="icon-pill close-pill" aria-label="Close level details" onClick={onClose}><X size={18} /></PillButton>
+      {children}
+    </GlassCard>
+  </dialog>
+}
+
+export function Toast({ children, success = true }) {
+  const Icon = success ? Check : CircleAlert
+  return children && <div className="app-toast glass-card" role="status"><Icon size={16} aria-hidden="true" />{children}</div>
+}
+
+function Atmosphere() {
+  const [paused, setPaused] = useState(document.hidden)
+  useEffect(() => {
+    const update = () => setPaused(document.hidden)
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+  return <div className="app-atmosphere" data-paused={paused} aria-hidden="true">
+    <i className="light-rays" />
+    {[0,1,2,3,4].map(i => <i className="ambient-petal" key={i} style={{ '--i': i }} />)}
+    <i className="film-grain" />
+  </div>
+}
+
+export function AppShell({ path, go, children }) {
+  const progress = useProgress(state => state.levels)
+  const xp = useProgress(state => state.totalXP)
+  const level = useProgress(state => state.playerLevel)
+  const streak = useProgress(state => state.streakDays)
+  const today = useProgress(state => state.todayXP)
+  const goal = useProgress(state => state.dailyGoalXP)
+  const reduced = useReducedMotion()
+  const previous = useRef(xp)
+  const [burst, setBurst] = useState(null)
+  useEffect(() => {
+    if (xp > previous.current && !reduced) setBurst(xp)
+    previous.current = xp
+  }, [xp, reduced])
+  const completed = levels.filter(item => progress[item.id]?.status === 'completed').length
+  const link = target => event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    if (path === target && target === '/learn') window.scrollTo(0, 0)
+    else go(target)
+  }
+  return <div className="app-root">
+    <Atmosphere />
+    <header className="app-top">
+      <div className="depth-ruler" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={levels.length} aria-valuenow={completed}>
+        <span>COURSE DEPTH <strong>{String(completed).padStart(2,'0')} / {levels.length}</strong></span>
+        <i><b style={{ '--depth': completed / levels.length }} /></i>
+      </div>
+      <div className="app-top-inner">
+        <a className="app-brand" href="/learn" onClick={link('/learn')}><span><Hand size={22}/></span><strong>Hand Mirror</strong></a>
+        <nav aria-label="Main navigation" className="app-links">
+          <PillButton href="/learn" aria-current={path === '/learn' || path.startsWith('/level/') ? 'page' : undefined} onClick={link('/learn')}><BookOpen size={16} />Learn</PillButton>
+          <PillButton href="/practice" aria-current={path === '/practice' ? 'page' : undefined} onClick={link('/practice')}><Hand size={16} />Practice</PillButton>
+          <PillButton href="/drive" aria-current={path === '/drive' ? 'page' : undefined} onClick={link('/drive')}><Gamepad2 size={16} />Drive</PillButton>
+        </nav>
+        <div className="app-stats">
+          <StatChip>Level {level}</StatChip>
+          <StatChip icon={Sparkles} tone="jade" burst={burst}><CountUp value={xp} /> XP</StatChip>
+          <StatChip icon={Flame} tone="blush"><span aria-label={`${streak} day streak`}>{streak}</span></StatChip>
+          <StatChip><Ring ratio={today / goal} label={`Daily goal ${today} of ${goal} XP`}><span>{Math.min(100, Math.round(today / goal * 100))}%</span></Ring></StatChip>
+        </div>
+      </div>
+    </header>
+    <motion.div className="app-content" key={path}
+      initial={reduced ? false : { opacity: 0, y: 7, filter: 'blur(3px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+      transition={{ duration: .24, ease: 'easeOut' }}>{children}</motion.div>
+  </div>
+}
