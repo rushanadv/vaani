@@ -36,6 +36,7 @@ function ProgressDevPanel({ sessions }) {
 
 export default function App() {
   const [path, setPath] = useState(location.pathname)
+  const [reachArrival, setReachArrival] = useState(false)
   const sessions = useRef({})
   const mapScroll = useRef(null)
   const practiceReturn = useRef('/learn')
@@ -44,7 +45,10 @@ export default function App() {
   const status = useProgress(state => level ? state.levels[level.id].status : null)
 
   useEffect(() => {
-    const update = () => setPath(location.pathname)
+    const update = () => {
+      if (location.pathname !== '/learn') setReachArrival(false)
+      setPath(location.pathname)
+    }
     const syncDay = () => useProgress.getState().syncDay()
     history.scrollRestoration = 'manual'
     syncDay()
@@ -61,6 +65,7 @@ export default function App() {
   function go(next) {
     if (next === path) return
     if (path === '/learn') mapScroll.current = window.scrollY
+    if (next !== '/learn') setReachArrival(false)
     history.pushState(null, '', next)
     window.scrollTo(0, 0)
     setPath(next)
@@ -77,7 +82,11 @@ export default function App() {
   let screen
   if (path === '/') {
     screen = <Suspense fallback={<p className="learn-loading">Loading…</p>}>
-      <ReachIntro onContinue={() => go('/learn')} />
+      <ReachIntro onContinue={() => {
+        mapScroll.current = 0
+        setReachArrival(true)
+        go('/learn')
+      }} />
     </Suspense>
   } else if (path === '/editor') {
     screen = <Suspense fallback={<p className="learn-loading">Loading sign editor…</p>}>
@@ -98,7 +107,7 @@ export default function App() {
       go('/practice')
     }} />
   } else {
-    screen = <LevelMap go={navigate} sessions={sessions}
+    screen = <LevelMap go={navigate} sessions={sessions} reachArrival={reachArrival && path === '/learn'}
       scrollPosition={mapScroll.current} saveScroll={value => { mapScroll.current = value }} />
   }
 

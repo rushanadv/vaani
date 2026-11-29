@@ -66,13 +66,13 @@ function updateTrail(trail, mesh, point, color, now, opacity, radius, active) {
   geometry.attributes.color.needsUpdate = true
 }
 
-export function LightHand({ side, handsRef, score, celebrated, active, reduced, report, project, tips }) {
+export function LightHand({ side, handsRef, score, celebrated, active, reduced, report, project, tips, assemblyMs, light }) {
   const group = useRef(null), joints = useRef(null), tubes = useRef(null), palm = useRef(null), trailMeshes = useRef([])
   const drawing = useMemo(() => ({
     points: Array.from({ length: JOINT_COUNT }, () => new Vector3()),
     trails: TIPS.map(trailBuffer), palm: new Float32Array(PALM.length * 9),
     center: new Vector3(), direction: new Vector3(), matrix: new Object3D(), color: CYAN.clone(),
-    scale: 0, slot: 0, shade: 0,
+    scale: 0, slot: 0, shade: 0, appeared: null,
   }), [])
 
   useFrame(({ viewport }, delta) => {
@@ -86,10 +86,13 @@ export function LightHand({ side, handsRef, score, celebrated, active, reduced, 
     if (tips) tips.current[side] = null
     if (!opacity) {
       drawing.scale = 0
+      drawing.appeared = null
       for (const trail of drawing.trails) { trail.count = 0; trail.lastTime = -Infinity }
       return
     }
 
+    drawing.appeared ??= now
+    const assembly = assemblyMs && !reduced ? clamp((now - drawing.appeared) / assemblyMs, 0, 1) : 1
     const current = track.imageLandmarks
     const previous = track.previous
     const span = previous ? Math.min(INTERPOLATION_MS, track.lastSeenMs - previous.lastSeenMs) : 0
@@ -117,9 +120,9 @@ export function LightHand({ side, handsRef, score, celebrated, active, reduced, 
     drawing.slot = MathUtils.lerp(drawing.slot, slot, easing)
     const height = viewport.height
     const radius = available * (project ? .012 : .018)
+    project?.(points, viewport, aspect, assembly)
     for (const [i, point] of points.entries()) {
-      if (project) project(point, viewport, aspect)
-      else {
+      if (!project) {
         point.sub(center).multiplyScalar(drawing.scale)
         point.x += drawing.slot
         point.y += height * heightOffset
@@ -130,7 +133,7 @@ export function LightHand({ side, handsRef, score, celebrated, active, reduced, 
       matrix.updateMatrix()
       joints.current.setMatrixAt(i, matrix.matrix)
     }
-    if (tips && track.detected && age < 240) tips.current[side] = points[8]
+    if (tips && track.detected && age < 240 && assembly >= .9) tips.current[side] = points[8]
     joints.current.instanceMatrix.needsUpdate = true
     for (const [i, [a, b]] of LINKS.entries()) {
       direction.subVectors(points[b], points[a])
@@ -143,13 +146,16 @@ export function LightHand({ side, handsRef, score, celebrated, active, reduced, 
     }
     tubes.current.instanceMatrix.needsUpdate = true
 
-    const jade = celebrated ? 1 : MathUtils.smoothstep(score ?? 0, .7, .91)
+    const proximity = light?.current.proximity ?? 0
+    const jade = celebrated ? 1 : light ? proximity : MathUtils.smoothstep(score ?? 0, .7, .91)
     drawing.shade = MathUtils.lerp(drawing.shade, jade, 1 - Math.exp(-delta * 9))
     color.copy(CYAN).lerp(JADE, drawing.shade)
-    joints.current.material.color.copy(color).multiplyScalar(celebrated ? 2.8 : 1.62)
+    if (light && celebrated) color.lerp(CYAN, .38)
+    const formed = MathUtils.smoothstep(assembly, .44, .95)
+    joints.current.material.color.copy(color).multiplyScalar(celebrated ? 2.8 : 1.62 + proximity * .72)
     joints.current.material.opacity = opacity
-    tubes.current.material.color.copy(color).multiplyScalar(celebrated ? 2.1 : 1.28)
-    tubes.current.material.opacity = opacity * .83
+    tubes.current.material.color.copy(color).multiplyScalar(celebrated ? 2.1 : 1.28 + proximity * .45)
+    tubes.current.material.opacity = opacity * .83 * formed
 
     center.set(0, 0, 0)
     for (const id of PALM) center.add(points[id])
@@ -161,7 +167,7 @@ export function LightHand({ side, handsRef, score, celebrated, active, reduced, 
     })
     palm.current.geometry.attributes.position.needsUpdate = true
     palm.current.material.color.copy(color)
-    palm.current.material.opacity = PALM_OPACITY * opacity
+    palm.current.material.opacity = PALM_OPACITY * opacity * formed
     if (!reduced) {
       TIPS.forEach((id, i) => updateTrail(drawing.trails[i], trailMeshes.current[i], points[id], color,
         now, opacity, radius, age <= HOLD_MS && track.detected))

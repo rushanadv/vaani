@@ -1,14 +1,15 @@
-import { Component, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, useEffect, useRef, useState } from 'react'
 import { motion, useIsPresent, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Camera } from 'lucide-react'
+import { Camera, MousePointer2 } from 'lucide-react'
 import { CINEMATIC_EASE, GlassCard, PillButton } from '../components/ui.jsx'
 import { useCameraSession } from '../CameraSession.jsx'
 import { useMira } from '../state/mira.js'
+import ReachEffects from './ReachEffects.jsx'
 import ReachScene from './ReachScene.jsx'
+import { REACH_SEEN, TOUCH_SEQUENCE_MS } from './reachGeometry.js'
 import './reach.css'
 
 const LINES = ['Some conversations', 'start with', 'hands']
-const TRANSITION_MS = 940
 
 class SceneBoundary extends Component {
   state = { failed: false }
@@ -17,44 +18,77 @@ class SceneBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children }
 }
 
+function seenIntro() {
+  try { return localStorage.getItem(REACH_SEEN) === '1' } catch { return false }
+}
+
 export default function ReachIntro({ onContinue }) {
   const [connected, setConnected] = useState(false)
   const [available, setAvailable] = useState(true)
+  const [seen] = useState(seenIntro)
+  const [input, setInput] = useState('cursor')
+  const [cursorReady, setCursorReady] = useState(false)
+  const stage = useRef(null)
+  const pointer = useRef(null)
+  const effects = useRef({ proximity: 0, hand: null })
+  const start = useRef(performance.now())
   const touched = useRef(false)
   const reduced = useReducedMotion()
   const present = useIsPresent()
   const tracking = useCameraSession()
-  const { releasePageCamera, stopCamera } = tracking
-  const live = tracking.status === 'live'
-  const loading = tracking.status === 'loading' || tracking.status === 'starting'
+  const { releasePageCamera } = tracking
+  const live = available && input === 'camera' && tracking.status === 'live'
+  const loading = input === 'camera' && (tracking.status === 'loading' || tracking.status === 'starting')
   const continueRef = useRef(onContinue)
   continueRef.current = onContinue
-  const showUnavailable = useCallback(() => {
-    setAvailable(false)
-    releasePageCamera()
-  }, [releasePageCamera])
 
-  useEffect(() => { useMira.getState().show('wave', '/') }, [])
+  useEffect(() => { if (!seen) useMira.getState().show('wave', '/') }, [seen])
 
   useEffect(() => {
     if (!connected || !present) return
-    const timer = window.setTimeout(() => continueRef.current(), reduced ? 160 : TRANSITION_MS)
+    const timer = window.setTimeout(() => {
+      releasePageCamera()
+      continueRef.current()
+    }, reduced ? 330 : TOUCH_SEQUENCE_MS)
     return () => window.clearTimeout(timer)
-  }, [connected, present, reduced])
+  }, [connected, present, reduced, releasePageCamera])
 
   function connect() {
-    if (touched.current) return
+    if (touched.current || !present) return
     touched.current = true
+    try { localStorage.setItem(REACH_SEEN, '1') } catch { /* The intro can proceed without storage. */ }
+    useMira.getState().dismiss()
     setConnected(true)
   }
 
-  const prompt = connected ? 'You made contact.' :
-    live ? 'Reach toward the light with your index finger.' :
-    loading ? 'Getting the camera ready…' :
-    !available ? 'The 3D scene is unavailable here. You can still start learning.' :
-    tracking.message ?? 'Turn on your camera and reach toward the teacher’s hand.'
+  function movePointer(event) {
+    if (live || connected || (event.pointerType !== 'mouse' && !event.buttons && event.type !== 'pointerdown')) return
+    if (event.target.closest('button, a') && !event.target.closest('.reach-target')) {
+      pointer.current = null
+      return
+    }
+    const rect = stage.current.getBoundingClientRect()
+    pointer.current = {
+      x: (event.clientX - rect.left) / rect.width,
+      y: (event.clientY - rect.top) / rect.height,
+    }
+  }
 
-  return <main className="reach-intro" data-connected={connected}>
+  function useCursor() {
+    setInput('cursor')
+    setCursorReady(true)
+    releasePageCamera()
+  }
+
+  const status = connected ? 'You made contact.' :
+    live ? 'Move your index finger toward the light.' :
+      loading ? 'Getting the camera ready…' :
+        input === 'camera' && tracking.message ? tracking.message :
+          cursorReady ? 'Move your cursor or drag toward the light.' : null
+
+  return <main className="reach-intro" data-connected={connected} data-seen={seen} data-camera={live}
+    onPointerMove={movePointer} onPointerDown={movePointer} onPointerLeave={() => { pointer.current = null }}
+    onPointerCancel={() => { pointer.current = null }}>
     <div className="reach-compose">
       <div className="reach-copy">
         <p className="mono-label reach-kicker">Reach out</p>
@@ -66,25 +100,32 @@ export default function ReachIntro({ onContinue }) {
         </h1>
       </div>
 
-      <SceneBoundary onUnavailable={showUnavailable}>
-        <ReachScene handsRef={tracking.handsRef} active={live && present} connected={connected}
-          reduced={reduced} onTouch={connect} />
-      </SceneBoundary>
-
-      <GlassCard as="section" className="reach-prompt" aria-label="Camera invitation">
-        <p role="status">{prompt}</p>
-        <div className="reach-actions">
-          {available && !live && !connected && <PillButton variant="primary" disabled={loading} onClick={tracking.startCamera}>
-            <Camera size={21} aria-hidden="true" /> {tracking.status === 'error' ? 'Try camera again' : 'Enable camera'}
-          </PillButton>}
-          <PillButton href="/learn" onClick={event => {
-            if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
-            event.preventDefault()
-            stopCamera()
-            onContinue()
-          }}>Continue without camera <ArrowRight size={20} aria-hidden="true" /></PillButton>
+      <div className="reach-visual" ref={stage}>
+        <div className="reach-aura" />
+        <div className="reach-view" aria-hidden="true">
+          <SceneBoundary onUnavailable={() => { setAvailable(false); useCursor() }}>
+            <ReachScene {...{ start, effects, connected, reduced }} handsRef={tracking.handsRef} active={live && present} />
+          </SceneBoundary>
+          <div className="reach-forearm-mist" />
         </div>
-      </GlassCard>
+        <ReachEffects {...{ start, stage, pointer, effects, connected, reduced }} camera={live} onTouch={connect} />
+      </div>
+
+      <div className="reach-prompt">
+        <GlassCard as="section" className="reach-actions" aria-label="Intro controls">
+          {available && !live && <PillButton variant="primary" disabled={loading || connected} onClick={() => {
+            setInput('camera')
+            pointer.current = null
+            tracking.startCamera()
+          }}>
+            <Camera size={19} aria-hidden="true" /> {loading ? 'Starting…' : tracking.status === 'error' ? 'Try camera again' : 'Use your hand'}
+          </PillButton>}
+          <PillButton disabled={connected} aria-pressed={cursorReady && !live} onClick={useCursor}>
+            <MousePointer2 size={18} aria-hidden="true" /> Use your cursor
+          </PillButton>
+        </GlassCard>
+        <p role="status" className="reach-status">{status}</p>
+      </div>
     </div>
   </main>
 }

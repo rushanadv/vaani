@@ -273,7 +273,7 @@ function ChapterStage({ chapter, index, statuses, current, focus, sessions, open
   </section>
 }
 
-export default function LevelMap({ go, scrollPosition, saveScroll, sessions }) {
+export default function LevelMap({ go, scrollPosition, saveScroll, sessions, reachArrival }) {
   const statuses = useProgress(state => state.levels)
   const current = levels.find(level => statuses[level.id].status === 'available')?.id
   const [selected, setSelected] = useState(null)
@@ -304,7 +304,10 @@ export default function LevelMap({ go, scrollPosition, saveScroll, sessions }) {
   return <main className="learn-page course-atlas" data-active-chapter={chapter.id} data-motion={reduced ? 'reduced' : 'full'}>
     <Atmosphere active={active} layer={atmosphere} reduced={reduced} />
     <header className="atlas-header">
-      <h1>{course.title}</h1>
+      <motion.h1 layoutId={reachArrival && !reduced ? 'reach-course-light' : undefined}
+        initial={reachArrival ? { opacity: 0, filter: reduced ? 'none' : 'blur(14px)' } : false}
+        animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+        transition={{ ...ANIMATE, duration: reduced ? .3 : .78 }}>{course.title}</motion.h1>
       <nav aria-label="Course chapters" className="atlas-index">
         {course.chapters.map((entry, index) => <a key={entry.id} href={'#' + entry.id}
           aria-current={index === active ? 'location' : undefined} data-locked={chapterLocked(entry, statuses)}

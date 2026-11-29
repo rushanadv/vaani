@@ -1,111 +1,169 @@
-import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { Vector3 } from 'three'
-import { createGestureFixtures } from '../gestureFixtures.js'
-import { HAND_SIDES } from '../handIdentity.js'
+import { useGLTF } from '@react-three/drei'
+import { Color, MeshPhysicalMaterial, PMREMGenerator, Vector3 } from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { LightHand } from '../LightHandStage.jsx'
+import { steeringHand } from '../navigation/gesture.js'
 import { createRealisticAdapter, REALISTIC_ASSET_PATHS } from '../rigs/realistic/index.js'
+import { attraction, meetingPoint } from './reachGeometry.js'
+import { poseReach } from './reachPose.js'
 
 const urls = REALISTIC_ASSET_PATHS.map(path => import.meta.env.BASE_URL + path)
 const INDEX = 8
-const TARGET_X = .09
-const TARGET_Y = .055
-const TOUCH_PX = 30
-const TOUCH_MS = 110
+const JADE = new Color('#6FD49A')
+const FUSED = new Color('#a8ffe1')
+const BREATH = Math.PI / 90
 
-// Map the raw video into a mirrored interaction area. All points share the
-// same screen-space transform, so reaching moves the fingertip across the scene.
-function projectLearner(point, viewport, aspect) {
-  const width = Math.min(viewport.width * .87, viewport.height * aspect * .78)
-  const height = width / aspect
-  point.set(width * (.5 + point.x / aspect) + viewport.width * .13,
-    height * (.5 + point.y) - viewport.height * .12, point.z * height)
-}
-
-function TeacherHand({ target, reduced }) {
-  const assets = useGLTF(urls)
-  const root = useRef(null)
-  const { adapter, tip, angle, length } = useMemo(() => {
-    const adapter = createRealisticAdapter(assets)
-    const [left, right] = adapter.hands
-    left.setRecordedOpacity(0)
-    right.applyFixture(createGestureFixtures(right.getBindPoints()).point)
-    const joints = right.getBindPoints()
-    const tip = joints[INDEX]
-    const finger = tip.clone().sub(joints[0])
-    return { adapter, tip, angle: -.63 - Math.atan2(finger.y, finger.x), length: Math.hypot(finger.x, finger.y) }
-  }, [assets])
-  const offset = useMemo(() => new Vector3(), [])
-
-  useLayoutEffect(() => () => {
-    adapter.dispose()
-    target.current = null
-  }, [adapter, target])
-
-  useFrame(({ viewport, clock }) => {
-    const t = reduced ? 0 : Math.sin(clock.elapsedTime * 1.6)
-    const transform = root.current
-    const scale = Math.min(viewport.width * .55, viewport.height * .59) / length
-    transform.scale.setScalar(scale * (1 + t * .013))
-    transform.rotation.z = angle + t * .021
-    offset.copy(tip).applyQuaternion(transform.quaternion).multiplyScalar(transform.scale.x)
-    target.current ??= new Vector3()
-    target.current.set(viewport.width * TARGET_X, viewport.height * (TARGET_Y + t * .008), 0)
-    transform.position.copy(target.current).sub(offset)
-  }, -3)
-
-  return <group ref={root}><primitive object={adapter.mount} /></group>
-}
-
-function Contact({ target, tips, active, marker, onTouch }) {
-  const nearSince = useRef(null)
-  useFrame(({ viewport, size }) => {
-    const teacher = target.current
-    if (!teacher || !marker.current || !viewport.width || !viewport.height) return
-    const toX = x => x / viewport.width * size.width
-    const toY = y => y / viewport.height * size.height
-    const x = toX(teacher.x) + size.width / 2
-    const y = size.height / 2 - toY(teacher.y)
-    marker.current.style.setProperty('--tip-x', `${x}px`)
-    marker.current.style.setProperty('--tip-y', `${y}px`)
-    const near = active && HAND_SIDES.some(side => {
-      const learner = tips.current[side]
-      return learner && Math.hypot(toX(learner.x - teacher.x), toY(learner.y - teacher.y)) <= TOUCH_PX
-    })
-    marker.current.dataset.near = String(near)
-    if (!near) {
-      nearSince.current = null
-      return
+function StudioEnvironment() {
+  const { gl, scene } = useThree()
+  useEffect(() => {
+    const room = new RoomEnvironment()
+    const generator = new PMREMGenerator(gl)
+    const texture = generator.fromScene(room, .055)
+    scene.environment = texture.texture
+    scene.environmentIntensity = .75
+    room.dispose()
+    generator.dispose()
+    return () => {
+      scene.environment = null
+      texture.dispose()
     }
-    const now = performance.now()
-    nearSince.current ??= now
-    if (now - nearSince.current >= TOUCH_MS) onTouch()
-  }, -1)
+  }, [gl, scene])
   return null
 }
 
-export default function ReachScene({ handsRef, active, connected, reduced, onTouch }) {
-  const target = useRef(null), tips = useRef({}), marker = useRef(null)
-  return <div className="reach-visual" ref={marker} data-active={active} data-connected={connected} aria-hidden="true">
-    <div className="reach-aura" />
-    <div className="reach-view">
-      <Canvas orthographic flat camera={{ position: [0, 0, 17], zoom: 78, near: .01, far: 100 }} dpr={[1, 1.4]}
-        gl={{ alpha: true, antialias: false }}>
-        <hemisphereLight args={['#f7fae9', '#829c96', 1.62]} />
-        <directionalLight position={[2, 3, 4]} intensity={2} color="#fff4df" />
-        <directionalLight position={[-2, 1, -3]} intensity={1.3} color="#a0ebd6" />
-        <Suspense fallback={null}><TeacherHand target={target} reduced={reduced} /></Suspense>
-        {active && HAND_SIDES.map(side => <LightHand key={side} side={side} handsRef={handsRef} active celebrated={connected}
-          reduced={reduced} project={projectLearner} tips={tips} />)}
-        <Contact {...{ target, tips, active: active && !connected, marker, onTouch }} />
-        <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur height={256} luminanceThreshold={.76} luminanceSmoothing={.3} intensity={connected ? 1.7 : .42} />
-        </EffectComposer>
-      </Canvas>
-    </div>
-    <div className="reach-target" />
-    {connected && <div className="reach-contact"><i /><b /></div>}
-  </div>
+function TeacherHand({ start, reduced, effects, connected }) {
+  const assets = useGLTF(urls)
+  const root = useRef(null)
+  const { adapter, tip, angle, length, arm, glass } = useMemo(() => {
+    const adapter = createRealisticAdapter(assets)
+    const [left, right] = adapter.hands
+    left.setRecordedOpacity(0)
+    poseReach(right)
+    const glass = new MeshPhysicalMaterial({
+      color: JADE, transmission: .6, thickness: 1.5, roughness: .15,
+      clearcoat: 1, iridescence: .2, ior: 1.38, attenuationColor: '#6ddca6',
+      attenuationDistance: 2.6, emissive: '#175e41', emissiveIntensity: .14,
+    })
+    right.cuff.parent.updateWorldMatrix(true, true)
+    adapter.mount.children[1].traverse(node => {
+      if (node.isSkinnedMesh) node.material = glass
+    })
+    const joints = right.getBindPoints()
+    const tip = joints[INDEX]
+    const wrist = joints[0]
+    const finger = tip.clone().sub(wrist)
+    const angle = Math.PI - .13 - Math.atan2(finger.y, finger.x)
+    return { adapter, tip, angle, length: Math.hypot(finger.x, finger.y), arm: wrist, glass }
+  }, [assets])
+  const offset = useMemo(() => new Vector3(), [])
+  const forearm = useRef(null)
+
+  useEffect(() => () => { glass.dispose(); adapter.dispose() }, [adapter, glass])
+
+  useFrame(({ viewport, size }) => {
+    const t = (performance.now() - start.current) / 1000
+    const { x, y } = meetingPoint(t, size.width < 700, reduced)
+    const transform = root.current
+    const span = Math.min(viewport.width * .40, viewport.height * .47)
+    transform.scale.setScalar(span / length)
+    transform.rotation.z = angle + (reduced ? 0 : BREATH * Math.sin(t * Math.PI / 3))
+    transform.rotation.x = -.43
+    transform.rotation.y = -.13
+    offset.copy(tip).applyQuaternion(transform.quaternion).multiplyScalar(transform.scale.x)
+    transform.position.set(viewport.width * (x - .5) + span * .06, viewport.height * (.5 - y) + span * .025, 1)
+      .sub(offset)
+    const wrist = forearm.current
+    wrist.position.copy(arm).applyQuaternion(transform.quaternion).multiplyScalar(transform.scale.x).add(transform.position)
+    effects.current.wrist = {
+      x: Math.round((.5 + wrist.position.x / viewport.width) * 100),
+      y: Math.round((.5 - wrist.position.y / viewport.height) * 100),
+    }
+    wrist.position.x += span * .48
+    wrist.position.y += span * .02
+    wrist.position.z -= span * .065
+    wrist.scale.set(span * .42, span * 1.24, span * .26)
+    wrist.rotation.z = -1.49
+    const proximity = connected ? 1 : effects.current.proximity
+    glass.color.copy(JADE).lerp(FUSED, proximity * (connected ? .85 : .3))
+    glass.emissiveIntensity = .13 + proximity * .55
+  }, -3)
+
+  return <>
+    <group ref={root}><primitive object={adapter.mount} /></group>
+    <mesh ref={forearm} material={glass}><sphereGeometry args={[.5, 36, 22]} /></mesh>
+  </>
+}
+
+function Learner({ start, effects, handsRef, active, reduced, connected }) {
+  const selected = useRef({})
+  const tip = useRef({})
+  const side = useRef(null)
+  const aim = useMemo(() => new Vector3(), [])
+  useFrame(() => {
+    const hand = active && steeringHand(handsRef.current, side.current, performance.now())
+    if (hand) {
+      side.current = hand.side
+      selected.current = { Right: hand }
+    } else {
+      selected.current = {}
+    }
+  }, -2.5)
+
+  function project(points, viewport, aspect, assembly) {
+    const width = Math.min(viewport.width * 1.13, viewport.height * aspect * .83)
+    const height = width / aspect
+    const narrow = window.innerWidth < 700
+    const now = (performance.now() - start.current) / 1000
+    const dest = meetingPoint(now, narrow, reduced)
+    const originX = viewport.width * (narrow ? -.08 : .04)
+    const originY = viewport.height * (narrow ? -.10 : -.04)
+    for (const point of points) {
+      point.set(width * (.5 + point.x / aspect) + originX,
+        height * (.5 + point.y) + originY, point.z * height)
+    }
+    const index = points[INDEX]
+    const actualX = viewport.width * (dest.x - .5)
+    const actualY = viewport.height * (.5 - dest.y)
+    aim.set(actualX - index.x, actualY - index.y, 0)
+    const weight = attraction(aim.length(), viewport.width)
+    for (const [i, point] of points.entries()) {
+      point.addScaledVector(aim, weight)
+      if (assembly < 1 && !reduced) {
+        const stagger = Math.max(0, (assembly - (i % 5) * .043) / (1 - (i % 5) * .043))
+        const remaining = (1 - stagger) ** 2
+        const angle = i * 2.39996
+        point.x += viewport.width * remaining * (-.20 + .17 * Math.cos(angle))
+        point.y += viewport.height * remaining * (-.20 + .15 * Math.sin(angle))
+      }
+    }
+  }
+
+  useFrame(({ viewport }) => {
+    const point = tip.current.Right
+    effects.current.hand = point
+      ? { x: .5 + point.x / viewport.width, y: .5 - point.y / viewport.height }
+      : null
+  }, -1)
+
+  return <LightHand side="Right" handsRef={selected} {...{ active, reduced, project }} tips={tip}
+    assemblyMs={1000} light={effects} celebrated={connected} />
+}
+
+export default function ReachScene({ start, handsRef, active, connected, reduced, effects }) {
+  return <Canvas orthographic camera={{ position: [0, 0, 19], zoom: 82, near: .01, far: 80 }} dpr={.72}
+    onCreated={({ gl }) => { gl.transmissionResolutionScale = .4 }}
+    gl={{ alpha: true, antialias: false }}>
+    <StudioEnvironment />
+    <hemisphereLight args={['#effff5', '#4c8e7d', 1.5]} />
+    <directionalLight position={[-3, 4, 5]} intensity={1.9} color="#fff4dd" />
+    <directionalLight position={[3, 1, -4]} intensity={2.7} color="#81e8ff" />
+    <Suspense fallback={null}><TeacherHand {...{ start, reduced, effects, connected }} /></Suspense>
+    {active && <Learner {...{ start, effects, handsRef, active, reduced, connected }} />}
+    <EffectComposer multisampling={0}>
+      <Bloom mipmapBlur levels={3} height={176} luminanceThreshold={.82} luminanceSmoothing={.25} intensity={connected ? 1.45 : .35} />
+    </EffectComposer>
+  </Canvas>
 }
