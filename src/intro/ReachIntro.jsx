@@ -86,7 +86,7 @@ export default function ReachIntro({ onContinue }) {
         input === 'camera' && tracking.message ? tracking.message :
           cursorReady ? 'Move your cursor or drag toward the light.' : null
 
-  return <main className="reach-intro" data-connected={connected} data-seen={seen} data-camera={live}
+  return <main className="reach-intro" data-connected={connected} data-seen={seen} data-camera={live} data-cursor={cursorReady}
     onPointerMove={movePointer} onPointerDown={movePointer} onPointerLeave={() => { pointer.current = null }}
     onPointerCancel={() => { pointer.current = null }}>
     <div className="reach-compose">
@@ -108,7 +108,7 @@ export default function ReachIntro({ onContinue }) {
           </SceneBoundary>
           <div className="reach-forearm-mist" />
         </div>
-        <ReachEffects {...{ start, stage, pointer, effects, connected, reduced }} camera={live} onTouch={connect} />
+        <ReachEffects {...{ start, stage, pointer, effects, connected, reduced }} camera={live} cursorMode={cursorReady} onTouch={connect} />
       </div>
 
       <div className="reach-prompt">

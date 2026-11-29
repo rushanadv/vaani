@@ -5,7 +5,7 @@ import { CONTACT_MS, meetingPoint, reachProximity } from './reachGeometry.js'
 const THREADS = 5
 const SPARKS = 13
 
-export default function ReachEffects({ stage, start, pointer, effects, camera, connected, reduced, onTouch }) {
+export default function ReachEffects({ stage, start, pointer, effects, camera, cursorMode, connected, reduced, onTouch }) {
   const threads = useRef(null), dot = useRef(null), trail = useRef(null)
   const touch = useRef(onTouch)
   touch.current = onTouch
@@ -63,7 +63,7 @@ export default function ReachEffects({ stage, start, pointer, effects, camera, c
         if (now - thresholdSince >= CONTACT_MS) touch.current()
       } else thresholdSince = null
 
-      const show = raw && !camera && !connected
+      const show = cursorMode && raw && !camera && !connected
       dot.current.style.opacity = show ? '1' : '0'
       trail.current.style.opacity = show && !reduced ? '.55' : '0'
       if (show) {
@@ -80,7 +80,7 @@ export default function ReachEffects({ stage, start, pointer, effects, camera, c
         smoothed = tail = null
       }
 
-      const intensity = !reduced && !connected && raw ? highlight : 0
+      const intensity = !reduced && !connected && raw && (camera || cursorMode) ? highlight : 0
       svg.style.setProperty('--thread-light', String(intensity))
       if (intensity < .025) return
       for (const [i, path] of paths.entries()) {
@@ -102,7 +102,7 @@ export default function ReachEffects({ stage, start, pointer, effects, camera, c
       resize.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [camera, connected, effects, pointer, reduced, stage, start])
+  }, [camera, connected, cursorMode, effects, pointer, reduced, stage, start])
 
   return <>
     <svg ref={threads} className="reach-threads" aria-hidden="true">

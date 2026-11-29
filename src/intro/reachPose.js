@@ -1,3 +1,5 @@
+import { Quaternion } from 'three'
+
 // Local quaternions authored for Elena FF's right hand. Order follows the
 // adapter's thumb, index, middle, ring and pinky chains, base to tip.
 const REACH_ROTATIONS = [
@@ -8,8 +10,16 @@ const REACH_ROTATIONS = [
   [.417276,-.239762,.017090,.876415], [.148491,.054039,.482715,.861404], [.008773,.100613,.406138,.908214],
 ]
 
+// How far each chain moves from its open bind pose toward the authored curl.
+// A relaxed reach: index softly extended, the others progressively curved.
+const CURL = [.8, 1, .6, .66, .72]
+const target = new Quaternion()
+
 export function poseReach(hand) {
   hand.cuff.quaternion.set(.494596, .492591, .416191, .582679).normalize()
-  hand.segments.forEach(({ bone }, i) => bone.quaternion.fromArray(REACH_ROTATIONS[i]).normalize())
+  hand.segments.forEach(({ bone, bindLocal }, i) => {
+    target.fromArray(REACH_ROTATIONS[i]).normalize()
+    bone.quaternion.copy(bindLocal).slerp(target, CURL[Math.floor(i / 3)])
+  })
   hand.cuff.updateWorldMatrix(true, true)
 }

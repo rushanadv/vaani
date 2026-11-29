@@ -1,5 +1,11 @@
 import { FINGER_LANDMARKS } from '../fingerLandmarks.js'
 
+// 1 = strict (original thresholds). Lower is more forgiving.
+export const STRICTNESS = .4
+// 0 at strictness 1, 1 at the 0.4 default.
+export const LENIENCY = (1 - STRICTNESS) / .6
+const ZONE_WIDTH = 1 + .15 * LENIENCY
+
 export const RULE_SIGNS = ['hello', 'thank_you', 'good', 'bad', 'happy', 'sad', 'sick']
 export const SHAPES = ['OPEN', 'FLAT_CLOSED', 'FIST', 'POINT', 'V', 'THUMB_UP', 'CLAW', 'OK', 'OTHER']
 export const ZONES = ['HEAD', 'FACE', 'CHIN', 'CHEST', 'STOMACH', 'NEUTRAL', 'SIDE']
@@ -7,10 +13,11 @@ export const MOVEMENTS = ['UP', 'DOWN', 'TOWARD_CAMERA', 'SIDEWAYS', 'CIRCULAR',
 export const PALMS = ['TOWARD_BODY', 'AWAY', 'UP', 'DOWN', 'SIDEWAYS']
 export const PARAMETERS = { handshape:'Handshape', location:'Location', movement:'Movement', palm:'Palm' }
 export const TRACK_HOLD_MS = 300
-const STOP_MS = 400
+const STOP_MS = 400 - 200 * LENIENCY // stillness before the attempt is judged
 const ATTEMPT_MS = 5000
 const START_DELTA = .043
-const MIN_WRIST_TRAVEL = .135
+const BASE_WRIST_TRAVEL = .135
+const MIN_WRIST_TRAVEL = BASE_WRIST_TRAVEL * (1 - .2 * LENIENCY)
 const FINGERS = Object.values(FINGER_LANDMARKS)
 
 const add = (a,b) => a.map((value,i) => value+b[i])
@@ -60,12 +67,12 @@ export function extractHandshape(points) {
 }
 
 export function extractLocation(x,y,noseY,hipY) {
-  if (Math.abs(x) > 1.27) return 'SIDE'
+  if (Math.abs(x) > 1.27*ZONE_WIDTH) return 'SIDE'
   if (y < noseY-.20) return 'HEAD'
   if (y < noseY+.22) return 'FACE'
   if (y < -.15) return 'CHIN'
-  if (y < hipY*.44) return Math.abs(x) > .63 ? 'NEUTRAL' : 'CHEST'
-  if (y < hipY+.12) return Math.abs(x) > .70 ? 'NEUTRAL' : 'STOMACH'
+  if (y < hipY*.44) return Math.abs(x) > .63*ZONE_WIDTH ? 'NEUTRAL' : 'CHEST'
+  if (y < hipY+.12) return Math.abs(x) > .70*ZONE_WIDTH ? 'NEUTRAL' : 'STOMACH'
   return 'SIDE'
 }
 
@@ -109,7 +116,7 @@ function motionVector(a,b) {
   return [b[0]-a[0],b[1]-a[1],a[2]===null || b[2]===null ? 0 : b[2]-a[2]]
 }
 
-export function extractMovement(path) {
+export function extractMovement(path, minTravel = MIN_WRIST_TRAVEL) {
   if (path.length < 4) return 'STILL'
   const last = path.length-1
   const span = Math.max(1,Math.floor(path.length*.14))
@@ -133,8 +140,8 @@ export function extractMovement(path) {
   const reversals = moves.slice(1).filter((step,i)=>step*moves[i]<0).length
   if ((reversals >= 2 && spanXY[axis] > .15 && travel > .28) ||
       (reversals >= 1 && spanXY[axis] > .30 && Math.abs(delta[axis]) < spanXY[axis]*.40)) return 'REPEATED_TAP'
-  if (delta[2] > .18 && Math.hypot(delta[0],delta[1]) < MIN_WRIST_TRAVEL) return 'TOWARD_CAMERA'
-  if (Math.hypot(delta[0],delta[1]) < MIN_WRIST_TRAVEL) return 'STILL'
+  if (delta[2] > .18 && Math.hypot(delta[0],delta[1]) < minTravel) return 'TOWARD_CAMERA'
+  if (Math.hypot(delta[0],delta[1]) < minTravel) return 'STILL'
   if (Math.abs(delta[0]) > Math.abs(delta[1])*1.07) return 'SIDEWAYS'
   return delta[1] < 0 ? 'UP' : 'DOWN'
 }
@@ -197,7 +204,9 @@ function summarizeHand(track) {
   const first = track.slice(0,Math.max(1,Math.ceil(track.length*.18)))
   const last = track.slice(-Math.max(1,Math.ceil(track.length*.20)))
   return { handshape:shape, start:mode(first.map(hand=>hand.zone)), end:mode(last.map(hand=>hand.zone)),
-    movement:extractMovement(track.map(hand=>hand.xyz)), palm:mode(inner.map(hand=>hand.palm)) }
+    movement:extractMovement(track.map(hand=>hand.xyz)),
+    // Rules that expect STILL keep the wider stillness allowance.
+    stillMovement:extractMovement(track.map(hand=>hand.xyz), BASE_WRIST_TRAVEL), palm:mode(inner.map(hand=>hand.palm)) }
 }
 
 export function summarizeAttempt(frames, dominant = 'right') {

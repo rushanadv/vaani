@@ -12,7 +12,7 @@ import { poseReach } from './reachPose.js'
 
 const urls = REALISTIC_ASSET_PATHS.map(path => import.meta.env.BASE_URL + path)
 const INDEX = 8
-const JADE = new Color('#6FD49A')
+const JADE = new Color('#3FBF8C')
 const FUSED = new Color('#a8ffe1')
 const BREATH = Math.PI / 90
 
@@ -23,7 +23,7 @@ function StudioEnvironment() {
     const generator = new PMREMGenerator(gl)
     const texture = generator.fromScene(room, .055)
     scene.environment = texture.texture
-    scene.environmentIntensity = .75
+    scene.environmentIntensity = .95
     room.dispose()
     generator.dispose()
     return () => {
@@ -43,9 +43,9 @@ function TeacherHand({ start, reduced, effects, connected }) {
     left.setRecordedOpacity(0)
     poseReach(right)
     const glass = new MeshPhysicalMaterial({
-      color: JADE, transmission: .6, thickness: 1.5, roughness: .15,
-      clearcoat: 1, iridescence: .2, ior: 1.38, attenuationColor: '#6ddca6',
-      attenuationDistance: 2.6, emissive: '#175e41', emissiveIntensity: .14,
+      color: JADE, transmission: .5, thickness: 1.8, roughness: .11,
+      clearcoat: 1, clearcoatRoughness: .06, iridescence: .2, ior: 1.42, attenuationColor: '#0f7a5c',
+      attenuationDistance: 1.3, emissive: '#06382a', emissiveIntensity: .1,
     })
     right.cuff.parent.updateWorldMatrix(true, true)
     adapter.mount.children[1].traverse(node => {
@@ -88,7 +88,7 @@ function TeacherHand({ start, reduced, effects, connected }) {
     wrist.rotation.z = -1.49
     const proximity = connected ? 1 : effects.current.proximity
     glass.color.copy(JADE).lerp(FUSED, proximity * (connected ? .85 : .3))
-    glass.emissiveIntensity = .13 + proximity * .55
+    glass.emissiveIntensity = .1 + proximity * .55
   }, -3)
 
   return <>
@@ -153,17 +153,18 @@ function Learner({ start, effects, handsRef, active, reduced, connected }) {
 }
 
 export default function ReachScene({ start, handsRef, active, connected, reduced, effects }) {
-  return <Canvas orthographic camera={{ position: [0, 0, 19], zoom: 82, near: .01, far: 80 }} dpr={.72}
-    onCreated={({ gl }) => { gl.transmissionResolutionScale = .4 }}
-    gl={{ alpha: true, antialias: false }}>
+  return <Canvas orthographic camera={{ position: [0, 0, 19], zoom: 82, near: .01, far: 80 }} dpr={[1, 2]}
+    onCreated={({ gl }) => { gl.transmissionResolutionScale = 1 }}
+    gl={{ alpha: true, antialias: true }}>
     <StudioEnvironment />
-    <hemisphereLight args={['#effff5', '#4c8e7d', 1.5]} />
-    <directionalLight position={[-3, 4, 5]} intensity={1.9} color="#fff4dd" />
-    <directionalLight position={[3, 1, -4]} intensity={2.7} color="#81e8ff" />
+    <hemisphereLight args={['#effff5', '#0b3b33', .75]} />
+    <directionalLight position={[-3, 4, 5]} intensity={2.8} color="#fff6e4" />
+    <directionalLight position={[3, 1, -4]} intensity={5} color="#2ff3ff" />
+    <directionalLight position={[-1, -3, -3]} intensity={2.4} color="#35e6ff" />
     <Suspense fallback={null}><TeacherHand {...{ start, reduced, effects, connected }} /></Suspense>
     {active && <Learner {...{ start, effects, handsRef, active, reduced, connected }} />}
-    <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur levels={3} height={176} luminanceThreshold={.82} luminanceSmoothing={.25} intensity={connected ? 1.45 : .35} />
+    <EffectComposer multisampling={4}>
+      <Bloom mipmapBlur levels={3} height={360} luminanceThreshold={.82} luminanceSmoothing={.25} intensity={connected ? 1.45 : .35} />
     </EffectComposer>
   </Canvas>
 }

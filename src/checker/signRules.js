@@ -1,9 +1,10 @@
-import { MOVEMENTS, PALMS, PARAMETERS, RULE_SIGNS, SHAPES, ZONES } from './signParameters.js'
+import { LENIENCY, MOVEMENTS, PALMS, PARAMETERS, RULE_SIGNS, SHAPES, ZONES } from './signParameters.js'
 
 export const RULE_FIELDS = { handshape:SHAPES,start:ZONES,end:ZONES,movement:MOVEMENTS,palm:PALMS }
 const adjacent = [['HEAD','FACE'], ['FACE','CHIN'], ['CHIN','CHEST'], ['CHEST','STOMACH'],
   ['CHEST','NEUTRAL'], ['SIDE','NEUTRAL']]
-const similar = [['OPEN','FLAT_CLOSED'], ['OPEN','CLAW'], ['FIST','THUMB_UP'], ['POINT','V']]
+const similar = [['OPEN','FLAT_CLOSED'], ['OPEN','CLAW'], ['FIST','THUMB_UP'], ['POINT','V'],
+  ...(LENIENCY > 0 ? [['FLAT_CLOSED','CLAW'], ['FIST','CLAW']] : [])]
 const quality = (actual,target,groups=[]) => !actual ? 'wrong' : actual===target ? 'match'
   : groups.some(group=>group.includes(actual)&&group.includes(target)) ? 'close' : 'wrong'
 const weakest = values => values.includes('wrong') ? 'wrong' : values.includes('close') ? 'close' : 'match'
@@ -53,7 +54,7 @@ function compareHand(hand,target) {
   return {
     handshape:quality(hand?.handshape,target.handshape,similar),
     location:weakest([start,end]),
-    movement:quality(hand?.movement,target.movement),
+    movement:quality(target.movement==='STILL' && hand?.stillMovement==='STILL' ? 'STILL' : hand?.movement,target.movement),
     palm:quality(hand?.palm,target.palm, [['UP','SIDEWAYS'],['DOWN','SIDEWAYS']]),
     start,end,
   }

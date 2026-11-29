@@ -58,21 +58,8 @@
 .reach-forearm-mist {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 12% 24% at var(--wrist-x, 88%) var(--wrist-y, 48%), #e6f3e3 17%, #e6f3e3e3 36%, #e6f3e376 62%, transparent),
-    radial-gradient(ellipse at 100% 47%, #e7f4dc 5%, #e8f6def0 12%, #e8f6de00 43%),
-    radial-gradient(ellipse at 93% 51%, #deefda8f 4%, #e4f5de00 56%);
-}
-.reach-forearm-mist::after {
-  content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 95% 47%, #e8f6e2 0%, #e8f5dedd 14%, #e4f4de00 37%);
-  opacity: calc(.89 - .32 * var(--reach-near));
-  mask-image: linear-gradient(90deg, transparent 68%, black 88%);
-}
-.reach-forearm-mist::before {
-  content: ''; position: absolute; inset: 0; opacity: .18;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 130 130' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fog'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fog)'/%3E%3C/svg%3E") center/cover;
-  mask-image: linear-gradient(100deg, transparent 72%, black);
-  mix-blend-mode: soft-light;
+    radial-gradient(ellipse 8% 20% at var(--wrist-x, 85%) var(--wrist-y, 48%), #e6f3e3f2 24%, #e6f3e39c 55%, transparent),
+    radial-gradient(ellipse 26% 30% at 100% var(--wrist-y, 47%), #e4f2e2 28%, #e4f2e2d0 55%, transparent);
 }
 .reach-copy {
   opacity: calc(1 - .43 * var(--reach-near));
@@ -90,23 +77,24 @@
 }
 .reach-target {
   position: absolute; left: var(--reach-x); top: var(--reach-y);
-  width: 43px; height: 43px; padding: 0; translate: -50% -50%;
-  border: 1px solid #61aa8cd1; border-radius: 50%; background: #ecffed48;
-  box-shadow: 0 0 14px #effff8, inset 0 0 13px #ffffffa6;
+  width: 52px; height: 52px; padding: 0; translate: -50% -50%;
+  border: 2px solid #147f74; border-radius: 50%; background: #ecffed66;
+  box-shadow: 0 0 16px 3px #3fe0c8a6, inset 0 0 12px #3fe0c870;
   cursor: crosshair;
 }
-.reach-target::before {
-  content: ''; position: absolute; inset: -8px; border: 1px solid #f8fff7; border-radius: 50%;
-  box-shadow: 0 0 12px #b1f4d0b5; animation: reach-beacon 3.8s ease-in-out infinite;
+.reach-target::before, .reach-target::after {
+  content: ''; position: absolute; inset: -8px; border: 2px solid #22A89A; border-radius: 50%;
   pointer-events: none;
 }
+.reach-target::before { animation: reach-beacon 2.4s ease-out infinite; }
+.reach-target::after { inset: 18px; border: 0; background: #22A89A; }
 .reach-target-label {
-  position: absolute; top: calc(100% + 14px); left: 50%; translate: -50%; white-space: nowrap;
-  color: #2d6b55; text-transform: uppercase; letter-spacing: .09em; font: 500 .7rem/1.2 var(--mono);
-  animation: reach-label 7s both; pointer-events: none;
+  position: absolute; top: calc(100% + 18px); left: 50%; translate: -50%; white-space: nowrap;
+  color: #261F55; text-transform: uppercase; letter-spacing: .1em; font: 700 .76rem/1.2 var(--mono);
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .reach-intro[data-camera=false] :is(.reach-visual,.reach-target) { cursor: none; }
+  .reach-intro[data-camera=false][data-cursor=true] :is(.reach-visual,.reach-target) { cursor: none; }
 }
 .reach-intro[data-connected=true] .reach-target,
 .reach-intro[data-connected=true] .reach-actions { opacity: 0; pointer-events: none; }
@@ -142,8 +130,7 @@
   animation: reach-petal 1.62s var(--motion-ease) var(--delay) both;
 }
 .reach-burst i:nth-child(even) { width: 5px; height: 5px; border-radius: 50%; background: #faffef; box-shadow: 0 0 9px #e1ffbc; }
-@keyframes reach-beacon { 50% { opacity: .3; transform: scale(1.16); } }
-@keyframes reach-label { 0%, 66% { opacity: .92; } 100% { opacity: .1; } }
+@keyframes reach-beacon { from { opacity: .9; transform: scale(.9); } to { opacity: 0; transform: scale(1.65); } }
 @keyframes reach-dissolve { to { opacity: 0; filter: blur(14px); transform: translateY(-8px); } }
 @keyframes reach-flash { 0% { transform: scale(.2); opacity: 0; } 14% { opacity: 1; } 48% { opacity: .55; transform: scale(4); } 100% { opacity: .92; transform: scale(25); } }
 @keyframes reach-wave { from { opacity: .95; transform: scale(.3); } to { opacity: 0; transform: scale(13); } }
@@ -176,7 +163,7 @@
   .reach-actions { border-radius: var(--r2); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reach-target::before, .reach-target-label, .reach-intro[data-connected=true] .reach-view { animation: none; }
+  .reach-target::before, .reach-intro[data-connected=true] .reach-view { animation: none; }
   .reach-intro[data-connected=true] .reach-copy { animation: none; opacity: 0; transition: opacity .3s; }
   .reach-flash::before { animation: reach-fade .33s ease both; transform: scale(25); }
 }
