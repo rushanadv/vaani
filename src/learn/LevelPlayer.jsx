@@ -72,7 +72,7 @@ function Results({ result, onContinue, onRetry }) {
   </GlassCard>
 }
 
-export default function LevelPlayer({ level, sessions, go }) {
+export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
   const [run, setRun] = useState(() => sessions.current[level.id] ?? newRun(level))
   const [feedback, setFeedback] = useState(() => sessions.current[level.id]?.feedback ?? null)
   const [result, setResult] = useState(null)
@@ -95,7 +95,8 @@ export default function LevelPlayer({ level, sessions, go }) {
   const signId = exercise?.type === 'speed' ? exercise.signIds[run.speedIndex] : exercise?.signId
   const sign = signs[signId]
   const isSpeed = exercise?.type === 'speed'
-  const hasCameraExercise = ['copy', 'recall', 'speed'].includes(exercise?.type)
+  const isCopy = exercise?.type === 'copy'
+  const hasInlineAttempt = ['recall', 'speed'].includes(exercise?.type)
   const completed = useProgress(state => state.levels[level.id].status === 'completed')
 
   function save(next) {
@@ -182,6 +183,29 @@ export default function LevelPlayer({ level, sessions, go }) {
     action()
   }
 
+  function openCopyPractice() {
+    leave(() => onCopyPractice(level.id, {
+      signId,
+      recordAttempt(passed) {
+        const pending = sessions.current[level.id]
+        if (!pending || pending.index !== run.index || pending.feedback) return 0
+        const xp = useProgress.getState().recordAttempt(signId, passed, !exercise.retry && !pending.practiceMissed)
+        sessions.current[level.id] = { ...pending, xp: pending.xp + xp,
+          answered: pending.answered + 1, correct: pending.correct + Number(passed),
+          practiceMissed: !passed, feedback: passed ? { passed: true, fromCopyPractice: true } : null }
+        return xp
+      },
+    }))
+  }
+
+  useEffect(() => {
+    if (isCopy) camera.releasePageCamera()
+  }, [isCopy, camera.releasePageCamera])
+
+  useEffect(() => {
+    if (isCopy && feedback?.fromCopyPractice && sessions.current[level.id]?.feedback?.fromCopyPractice) advance()
+  }, [isCopy, feedback])
+
   function recordVerdict({ passed }) {
     const xp = useProgress.getState().recordAttempt(signId, passed, !exercise.retry && !run.practiceMissed)
     save({ ...run, xp: run.xp + xp, answered: run.answered + 1,
@@ -207,7 +231,7 @@ export default function LevelPlayer({ level, sessions, go }) {
       <span>{result ? 'Finished' : `${run.index + 1} / ${run.queue.length}`}</span>
     </header>
     {result ? <Results result={result} onContinue={continueCourse} onRetry={retry} /> :
-      <GlassCard as="section" className="exercise-panel" data-copy={exercise.type === 'copy' && !review && !feedback}>
+      <GlassCard as="section" className="exercise-panel">
         <div className="exercise-top">
           <p className="level-eyebrow">{level.title}{completed ? ' · Practice' : ''}{exercise.retry ? ' · Retry' : ''}</p>
           {isSpeed && <SpeedClock key={`${round}-${run.index}`} total={exercise.signIds.length * SPEED_SECONDS_PER_SIGN}
@@ -222,8 +246,8 @@ export default function LevelPlayer({ level, sessions, go }) {
         {isSpeed && <p className="exercise-detail">Sign {run.speedIndex + 1} of {exercise.signIds.length}</p>}
         <div className="signing-workspace">
           <SignPreview sign={sign} hidden={!review && !['watch', 'copy', 'recognize'].includes(exercise.type)}
-            compact={exercise.type === 'copy' && !review} speed={review ? .5 : 1} showName={exercise.type !== 'recognize'} />
-          {hasCameraExercise && !feedback && (review
+            speed={review ? .5 : 1} showName={exercise.type !== 'recognize'} />
+          {hasInlineAttempt && !feedback && (review
             ? <PillButton variant="primary" onClick={() => { setSigningState('ready'); setReview(false) }}>Back to signing</PillButton>
             : <Suspense fallback={<p role="status">Preparing the camera…</p>}>
               <SigningAttempt key={`${run.index}-${run.speedIndex}`} signId={signId} onVerdict={recordVerdict}
@@ -238,12 +262,20 @@ export default function LevelPlayer({ level, sessions, go }) {
             onClick={() => answer(id === signId, id)}>{signs[id].name}</motion.button>)}
         </div>}
         {exercise.type === 'watch' && <button className="learn-primary" onClick={advance}>Continue</button>}
+        {isCopy && !feedback && <>
+          <p className="exercise-detail">Check your own attempt.</p>
+          <div className="player-actions">
+            <button className="learn-secondary" onClick={() => answer(false)}>Try again</button>
+            <button className="learn-primary" onClick={() => answer(true)}>Pass</button>
+          </div>
+        </>}
         {feedback && <div className="exercise-feedback" data-passed={feedback.passed}>
           <Toast success={feedback.passed}>{feedback.timeout ? (exercise.retry ? 'Time’s up.' : 'Time’s up. You’ll retry these signs at the end.')
             : feedback.passed ? 'Correct!' : exercise.type === 'recognize' ? `The answer is ${sign.name}. You’ll retry it at the end.`
               : 'You’ll retry this sign at the end.'}</Toast>
           <button className="learn-primary" onClick={() => feedback.timeout ? move({ ...run, index: run.index + 1, speedIndex: 0 }) : advance()}>Continue</button>
         </div>}
+        {isCopy && !feedback && <button className="practice-link" onClick={openCopyPractice}>Webcam practice</button>}
       </GlassCard>}
     <SignCredits />
   </main>

@@ -12,8 +12,8 @@ import './styles/light-practice.css'
 
 const SIGN_IDS = Object.keys(signs)
 
-export default function PracticeStudio({ onBack }) {
-  const [signId, setSign] = useState(SIGN_IDS[0])
+export default function PracticeStudio({ onBack, copyExercise }) {
+  const [signId, setSign] = useState(copyExercise?.signId ?? SIGN_IDS[0])
   const [speed, setSpeed] = useState(1)
   const [mirrored, setMirrored] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -47,7 +47,7 @@ export default function PracticeStudio({ onBack }) {
   return <main className="studio premium-practice">
     <header className="practice-heading">
       <div>
-        <PillButton onClick={onBack} className="practice-back"><ArrowLeft size={16} />Back to Learn</PillButton>
+        <PillButton onClick={onBack} className="practice-back"><ArrowLeft size={16} />{copyExercise ? 'Back to lesson' : 'Back to Learn'}</PillButton>
         <SectionTitle title="Practice studio" />
       </div>
       <div className="practice-camera-controls">
@@ -73,18 +73,20 @@ export default function PracticeStudio({ onBack }) {
           <PillButton onClick={() => playbackRate(speed === 1 ? .5 : 1)} aria-label="Toggle playback speed"><Play size={14} /> {speed}×</PillButton>
           <PillButton aria-pressed={mirrored} onClick={() => setMirrored(value => !value)}><FlipHorizontal2 size={15} /> Mirror</PillButton>
         </div>
-        <label className="reference-select"><span>Choose a sign</span>
+        {!copyExercise && <label className="reference-select"><span>Choose a sign</span>
           <select value={signId} disabled={busy} onChange={event => chooseSign(event.target.value)}>
             {SIGN_IDS.map(id => <option key={id} value={id}>{signs[id].name}</option>)}
           </select>
-        </label>
+        </label>}
       </GlassCard>
 
       <section aria-label="Your live 3D hands">
         {review ? <PillButton variant="primary" onClick={() => { setReview(false); playbackRate(1) }}>Back to signing</PillButton>
           : <SigningAttempt key={`${signId}-${revision}`} signId={signId} auto={false} onState={setState}
-            onVerdict={({ passed }, misses) => useProgress.getState().recordAttempt(signId, passed, misses === 0)}
-            onAdvance={() => chooseSign(SIGN_IDS[(SIGN_IDS.indexOf(signId) + 1) % SIGN_IDS.length])}
+            onVerdict={({ passed }, misses) => copyExercise
+              ? copyExercise.recordAttempt(passed)
+              : useProgress.getState().recordAttempt(signId, passed, misses === 0)}
+            onAdvance={copyExercise ? onBack : () => chooseSign(SIGN_IDS[(SIGN_IDS.indexOf(signId) + 1) % SIGN_IDS.length])}
             onWatch={() => {
               if (reference.current) reference.current.currentTime = 0
               playbackRate(.5)

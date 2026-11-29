@@ -43,6 +43,7 @@ export default function App() {
   const [reachArrival, setReachArrival] = useState(false)
   const sessions = useRef({})
   const mapScroll = useRef(null)
+  const copyPractice = useRef(null)
   const level = levels.find(level => path === `/level/${level.id}`)
   const status = useProgress(state => level ? state.levels[level.id].status : null)
 
@@ -67,13 +68,19 @@ export default function App() {
     }
   }, [])
 
-  function go(next) {
+  function go(next, state = null) {
     if (next === path) return
     if (path === '/learn') mapScroll.current = window.scrollY
     if (next !== '/learn') setReachArrival(false)
-    history.pushState(null, '', next)
+    history.pushState(state, '', next)
     window.scrollTo(0, 0)
     setPath(next)
+  }
+
+  function openCopyPractice(levelId, exercise) {
+    const id = (copyPractice.current?.id ?? 0) + 1
+    copyPractice.current = { id, levelId, exercise }
+    go('/practice', { copyPracticeId: id })
   }
 
   let screen
@@ -94,11 +101,13 @@ export default function App() {
       <DrivingMode onBack={() => go('/learn')} />
     </Suspense>
   } else if (path === '/practice') {
+    const copy = history.state?.copyPracticeId === copyPractice.current?.id ? copyPractice.current : null
     screen = <Suspense fallback={<p className="learn-loading">Loading webcam practice…</p>}>
-      <PracticeStudio onBack={() => go('/learn')} />
+      <PracticeStudio key={copy?.id ?? 'free'} copyExercise={copy?.exercise}
+        onBack={() => go(copy ? `/level/${copy.levelId}` : '/learn')} />
     </Suspense>
   } else if (level && status !== 'locked') {
-    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} />
+    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} onCopyPractice={openCopyPractice} />
   } else {
     screen = <LevelMap go={go} sessions={sessions} reachArrival={reachArrival && path === '/learn'}
       scrollPosition={mapScroll.current} saveScroll={value => { mapScroll.current = value }} />
