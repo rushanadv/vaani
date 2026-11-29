@@ -118,7 +118,7 @@ export function AppShell({ path, go, children }) {
     if (path === target && target === '/learn') window.scrollTo(0, 0)
     else go(target)
   }
-  return <div className="app-root">
+  return <div className="app-root" data-page={path}>
     <Atmosphere />
     <header className="app-top">
       <div className="depth-ruler" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={levels.length} aria-valuenow={completed}>
