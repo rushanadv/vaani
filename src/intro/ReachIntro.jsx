@@ -3,6 +3,7 @@ import { motion, useIsPresent, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Camera } from 'lucide-react'
 import { CINEMATIC_EASE, GlassCard, PillButton } from '../components/ui.jsx'
 import { useCameraSession } from '../CameraSession.jsx'
+import { useMira } from '../state/mira.js'
 import ReachScene from './ReachScene.jsx'
 import './reach.css'
 
@@ -32,6 +33,8 @@ export default function ReachIntro({ onContinue }) {
     setAvailable(false)
     releasePageCamera()
   }, [releasePageCamera])
+
+  useEffect(() => { useMira.getState().show('wave', '/') }, [])
 
   useEffect(() => {
     if (!connected || !present) return

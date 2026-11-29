@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { generateExercises, levels, signs } from '../data/curriculum.js'
 import { useProgress } from '../state/progress.js'
+import { useMira } from '../state/mira.js'
 import { CountUp, GlassCard, PillButton, Ring, Toast } from '../components/ui.jsx'
 import { ArrowLeft, Hand, Star, Trophy } from 'lucide-react'
 import SignPreview, { SignCredits } from './SignPreview.jsx'
@@ -109,7 +110,10 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
     }
     const summary = useProgress.getState().finishLevel(level.id, next.answered ? next.correct / next.answered : 0)
     delete sessions.current[level.id]
-    if (summary) setResult({ ...summary, xp: next.xp + summary.bonus })
+    if (summary) {
+      setResult({ ...summary, xp: next.xp + summary.bonus })
+      useMira.getState().show('celebrate', `/level/${level.id}`)
+    }
   }
 
   function grade(next, item, id, passed) {
@@ -148,6 +152,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
   }
 
   function retry() {
+    useMira.getState().dismiss()
     const next = newRun(level)
     speedTime.current = undefined
     speedExpired.current = false

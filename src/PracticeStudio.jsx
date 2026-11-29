@@ -8,6 +8,7 @@ import { useSignData } from './learn/SignPreview.jsx'
 import LightHandStage from './LightHandStage.jsx'
 import { scorePractice } from './practiceScore.js'
 import { useProgress } from './state/progress.js'
+import { recordMiraAttempt, useMira } from './state/mira.js'
 import './styles/light-practice.css'
 
 const TeacherReplay = lazy(() => import('./learn/TeacherReplay.jsx'))
@@ -22,6 +23,14 @@ const MIN_MOTION = .08
 
 const STATE_LABELS = {
   idle: 'Ready to practice', ready: 'Get ready', tracking: 'Tracking', success: 'Great job', retry: 'Try again',
+}
+
+function checkerTip(scores, samples, motion) {
+  if (samples < MIN_SCORE_SAMPLES) return 'Keep your signing hand in view.'
+  if (scores.handshape < .65) return 'Match the finger shape in the reference.'
+  if (scores.location < .65) return 'Start with your hand where the teacher starts.'
+  if (scores.movement < .68 || motion < MIN_MOTION) return 'Follow the movement in the reference.'
+  return 'Watch the reference again and take it at your pace.'
 }
 
 function Celebration({ word, xp }) {
@@ -44,6 +53,7 @@ export default function PracticeStudio({ onBack, context }) {
   const [attempt, setAttempt] = useState('idle')
   const [countdown, setCountdown] = useState(3)
   const [scores, setScores] = useState(null)
+  const [retryTip, setRetryTip] = useState('')
   const [earnedXP, setEarnedXP] = useState(0)
   const [debug, setDebug] = useState(false)
   const reference = useRef(null)
@@ -109,8 +119,14 @@ export default function PracticeStudio({ onBack, context }) {
       const xp = context
         ? context.recordAttempt(passed)
         : useProgress.getState().recordAttempt(signId, passed, !missed.current)
-      if (!passed) missed.current = true
-      setScores(count ? Object.fromEntries(Object.entries(totals).map(([key, value]) => [key, value / count])) : null)
+      const average = count ? Object.fromEntries(Object.entries(totals).map(([key, value]) => [key, value / count])) : null
+      const tip = passed ? null : checkerTip(average, count, motion)
+      if (!passed) {
+        missed.current = true
+        setRetryTip(tip)
+      }
+      recordMiraAttempt(signId, passed, tip)
+      setScores(average)
       setEarnedXP(xp)
       successAction.current = context ? onBack : () => chooseSign(SIGN_IDS[(SIGN_IDS.indexOf(signId) + 1) % SIGN_IDS.length])
       setAttempt(passed ? 'success' : 'retry')
@@ -134,6 +150,7 @@ export default function PracticeStudio({ onBack, context }) {
   }, [])
 
   function chooseSign(id) {
+    useMira.getState().dismiss()
     missed.current = false
     setSign(id)
     setScores(null)
@@ -151,6 +168,7 @@ export default function PracticeStudio({ onBack, context }) {
   }
 
   function startAttempt() {
+    useMira.getState().dismiss()
     setScores(null)
     setCountdown(3)
     setAttempt('ready')
@@ -162,7 +180,7 @@ export default function PracticeStudio({ onBack, context }) {
     ready: tracking.status === 'live' ? 'Bring your signing hand into view.' : 'Waiting for the camera and hand tracker.',
     tracking: scores ? (scores.handshape < .65 ? 'Match the finger shape in the reference.' : 'Follow the movement in the reference.') : 'Hold your signing hand where the camera can see it.',
     success: context ? 'Moving to the next exercise.' : 'Loading the next sign.',
-    retry: 'Watch the reference again and follow it at your pace.',
+    retry: retryTip,
   }
 
   return <main className="studio premium-practice">

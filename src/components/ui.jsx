@@ -5,6 +5,8 @@ import { useCameraSession } from '../CameraSession.jsx'
 import { useProgress } from '../state/progress.js'
 import { levels } from '../data/curriculum.js'
 import HandNavigation from '../navigation/HandNavigation.jsx'
+import { useMira } from '../state/mira.js'
+import Mira from './Mira.jsx'
 
 export const CINEMATIC_EASE = [0.22, 1, 0.36, 1]
 
@@ -98,6 +100,8 @@ function Atmosphere() {
 
 export function AppShell({ path, go, children }) {
   const camera = useCameraSession()
+  const miraEnabled = useMira(state => state.enabled)
+  const toggleMira = useMira(state => state.toggle)
   const progress = useProgress(state => state.levels)
   const xp = useProgress(state => state.totalXP)
   const level = useProgress(state => state.playerLevel)
@@ -126,7 +130,7 @@ export function AppShell({ path, go, children }) {
         <i><b style={{ '--depth': completed / levels.length }} /></i>
       </div>
       <div className="app-top-inner">
-        <a className="app-brand" href="/" onClick={link('/')}><span><Hand size={22}/></span><strong>Hand Mirror</strong></a>
+        <a className="app-brand" href="/" onClick={link('/')} aria-label="Hand Mirror"><span><Hand size={22}/></span><strong>Hand Mirror</strong></a>
         <nav aria-label="Main navigation" className="app-links">
           <PillButton href="/learn" aria-current={path === '/learn' || path.startsWith('/level/') ? 'page' : undefined} onClick={link('/learn')}><BookOpen size={16} />Learn</PillButton>
           <PillButton href="/practice" aria-current={path === '/practice' ? 'page' : undefined} onClick={link('/practice')}><Hand size={16} />Practice</PillButton>
@@ -134,6 +138,10 @@ export function AppShell({ path, go, children }) {
           <PillButton className="hand-nav-toggle" aria-label="Hand navigation" aria-pressed={camera.navigation}
             title="Hand navigation. Hold or pinch to select." onClick={camera.toggleNavigation}>
             <MousePointer2 size={16} aria-hidden="true" /><span>Hand nav</span>
+          </PillButton>
+          <PillButton className="mira-toggle" aria-label="Mira guide" aria-pressed={miraEnabled}
+            title={miraEnabled ? 'Turn off Mira' : 'Turn on Mira'} onClick={toggleMira}>
+            <Sparkles size={16} aria-hidden="true" /><span>Mira</span>
           </PillButton>
         </nav>
         <div className="app-stats">
@@ -152,5 +160,6 @@ export function AppShell({ path, go, children }) {
         transition={{ duration: reduced ? 0 : .6, ease: CINEMATIC_EASE }}>{children}</motion.div>
     </AnimatePresence>
     {camera.navigation && <HandNavigation camera={camera} path={path} />}
+    <Mira path={path} />
   </div>
 }

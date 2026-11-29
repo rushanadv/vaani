@@ -4,6 +4,7 @@ import { ArrowRight, Check, LockKeyhole, Star, Trophy, Wheat } from 'lucide-reac
 import { CINEMATIC_EASE, GlassCard, Modal, PillButton } from '../components/ui.jsx'
 import { course, levels, signs } from '../data/curriculum.js'
 import { useProgress } from '../state/progress.js'
+import { useMira } from '../state/mira.js'
 import { SignCredits } from './SignPreview.jsx'
 import { SignThumbnails } from './MapMedia.jsx'
 import './map.css'
@@ -310,6 +311,9 @@ export default function LevelMap({ go, scrollPosition, saveScroll, sessions }) {
           onClick={event => {
             if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
             event.preventDefault()
+            if (chapterLocked(entry, statuses)) {
+              useMira.getState().show('think', '/learn', entry.soon ? 'This chapter is coming soon.' : undefined)
+            }
             document.getElementById(entry.id).scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' })
           }}>
           <span>{number(index + 1)}</span>{CHAPTER_NAMES[index]}{chapterLocked(entry, statuses) && <LockKeyhole size={12} aria-label="Locked" />}
