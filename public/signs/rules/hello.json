@@ -1,0 +1,49 @@
+{
+  "signId": "hello",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "one",
+  "dominant": {
+    "handshape": "FLAT_CLOSED",
+    "start": "NEUTRAL",
+    "end": "CHIN",
+    "movement": "UP",
+    "palm": "SIDEWAYS"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "one",
+      "dominant": {
+        "handshape": "FLAT_CLOSED",
+        "start": "NEUTRAL",
+        "end": "CHIN",
+        "movement": "UP",
+        "palm": "SIDEWAYS"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "one",
+      "dominant": {
+        "handshape": "FLAT_CLOSED",
+        "start": "NEUTRAL",
+        "end": "CHIN",
+        "movement": "UP",
+        "palm": "SIDEWAYS"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "NEUTRAL",
+        "end": "CHIN",
+        "movement": "UP",
+        "palm": "SIDEWAYS"
+      }
+    }
+  ],
+  "summary": "One hand. flat closed, neutral to chin, up, palm sideways."
+}

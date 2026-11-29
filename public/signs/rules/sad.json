@@ -1,0 +1,49 @@
+{
+  "signId": "sad",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "one",
+  "dominant": {
+    "handshape": "OTHER",
+    "start": "CHEST",
+    "end": "STOMACH",
+    "movement": "DOWN",
+    "palm": "TOWARD_BODY"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OTHER",
+        "start": "CHEST",
+        "end": "STOMACH",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OTHER",
+        "start": "CHEST",
+        "end": "STOMACH",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "STOMACH",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      }
+    }
+  ],
+  "summary": "One hand. other, chest to stomach, down, palm toward body."
+}

@@ -1,0 +1,77 @@
+{
+  "signId": "sick",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "both",
+  "dominant": {
+    "handshape": "OPEN",
+    "start": "FACE",
+    "end": "FACE",
+    "movement": "UP",
+    "palm": "TOWARD_BODY"
+  },
+  "other": {
+    "handshape": "OTHER",
+    "start": "STOMACH",
+    "end": "STOMACH",
+    "movement": "TOWARD_CAMERA",
+    "palm": "TOWARD_BODY"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "FACE",
+        "end": "FACE",
+        "movement": "UP",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OTHER",
+        "start": "STOMACH",
+        "end": "STOMACH",
+        "movement": "TOWARD_CAMERA",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "CHIN",
+        "end": "FACE",
+        "movement": "UP",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OTHER",
+        "start": "STOMACH",
+        "end": "CHEST",
+        "movement": "TOWARD_CAMERA",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OTHER",
+        "start": "CHEST",
+        "end": "FACE",
+        "movement": "CIRCULAR",
+        "palm": "AWAY"
+      },
+      "other": {
+        "handshape": "OPEN",
+        "start": "STOMACH",
+        "end": "STOMACH",
+        "movement": "CIRCULAR",
+        "palm": "AWAY"
+      }
+    }
+  ],
+  "summary": "Two hands. Dominant: open, face to face, up, palm toward body. Other: other, stomach to stomach, toward camera, palm toward body."
+}

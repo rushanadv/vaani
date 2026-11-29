@@ -1,0 +1,49 @@
+{
+  "signId": "bad",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "one",
+  "dominant": {
+    "handshape": "OPEN",
+    "start": "NEUTRAL",
+    "end": "NEUTRAL",
+    "movement": "DOWN",
+    "palm": "AWAY"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "NEUTRAL",
+        "end": "NEUTRAL",
+        "movement": "DOWN",
+        "palm": "AWAY"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "NEUTRAL",
+        "end": "NEUTRAL",
+        "movement": "DOWN",
+        "palm": "AWAY"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OK",
+        "start": "NEUTRAL",
+        "end": "CHEST",
+        "movement": "DOWN",
+        "palm": "DOWN"
+      }
+    }
+  ],
+  "summary": "One hand. open, neutral to neutral, down, palm away."
+}

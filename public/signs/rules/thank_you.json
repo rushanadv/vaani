@@ -1,0 +1,77 @@
+{
+  "signId": "thank_you",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "both",
+  "dominant": {
+    "handshape": "OPEN",
+    "start": "CHEST",
+    "end": "CHEST",
+    "movement": "DOWN",
+    "palm": "TOWARD_BODY"
+  },
+  "other": {
+    "handshape": "OPEN",
+    "start": "CHEST",
+    "end": "CHEST",
+    "movement": "DOWN",
+    "palm": "TOWARD_BODY"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "REPEATED_TAP",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "REPEATED_TAP",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "DOWN",
+        "palm": "TOWARD_BODY"
+      }
+    }
+  ],
+  "summary": "Two hands. Dominant: open, chest to chest, down, palm toward body. Other: open, chest to chest, down, palm toward body."
+}

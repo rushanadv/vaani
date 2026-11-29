@@ -1,0 +1,70 @@
+{
+  "signId": "happy",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "both",
+  "dominant": {
+    "handshape": "OPEN",
+    "start": "NEUTRAL",
+    "end": "NEUTRAL",
+    "movement": "STILL",
+    "palm": "TOWARD_BODY"
+  },
+  "other": {
+    "handshape": "OPEN",
+    "start": "NEUTRAL",
+    "end": "NEUTRAL",
+    "movement": "STILL",
+    "palm": "TOWARD_BODY"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "NEUTRAL",
+        "end": "NEUTRAL",
+        "movement": "STILL",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OPEN",
+        "start": "NEUTRAL",
+        "end": "NEUTRAL",
+        "movement": "STILL",
+        "palm": "TOWARD_BODY"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "STOMACH",
+        "end": "NEUTRAL",
+        "movement": "SIDEWAYS",
+        "palm": "AWAY"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "both",
+      "dominant": {
+        "handshape": "OPEN",
+        "start": "NEUTRAL",
+        "end": "NEUTRAL",
+        "movement": "STILL",
+        "palm": "TOWARD_BODY"
+      },
+      "other": {
+        "handshape": "OPEN",
+        "start": "CHEST",
+        "end": "NEUTRAL",
+        "movement": "STILL",
+        "palm": "TOWARD_BODY"
+      }
+    }
+  ],
+  "summary": "Two hands. Dominant: open, neutral to neutral, still, palm toward body. Other: open, neutral to neutral, still, palm toward body."
+}

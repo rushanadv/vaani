@@ -1,0 +1,49 @@
+{
+  "signId": "good",
+  "status": "draft",
+  "useTakeVariants": true,
+  "hands": "one",
+  "dominant": {
+    "handshape": "OK",
+    "start": "CHEST",
+    "end": "CHEST",
+    "movement": "STILL",
+    "palm": "AWAY"
+  },
+  "takes": [
+    {
+      "take": 1,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OK",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "STILL",
+        "palm": "AWAY"
+      }
+    },
+    {
+      "take": 2,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OK",
+        "start": "NEUTRAL",
+        "end": "CHEST",
+        "movement": "SIDEWAYS",
+        "palm": "AWAY"
+      }
+    },
+    {
+      "take": 3,
+      "hands": "one",
+      "dominant": {
+        "handshape": "OK",
+        "start": "CHEST",
+        "end": "CHEST",
+        "movement": "STILL",
+        "palm": "AWAY"
+      }
+    }
+  ],
+  "summary": "One hand. ok, chest to chest, still, palm away."
+}
