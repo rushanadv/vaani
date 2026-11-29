@@ -62,11 +62,20 @@ export function TrackingDebug({ handsRef, metricsRef, status }) {
   )
 }
 
-export function CameraPanel({ videoRef, status, message, onToggle, debug, handsRef, onCalibrate }) {
+export function CameraPanel({ stream, status, message, onToggle, debug, handsRef, onCalibrate }) {
+  const videoRef = useRef(null)
   const [rawPreview, setRawPreview] = useState(false)
   const active = status === 'starting' || status === 'loading' || status === 'live'
   const showVideo = status === 'loading' || status === 'live'
   const buttonText = active ? 'Stop camera' : status === 'error' ? 'Try again' : 'Start camera'
+
+  useEffect(() => {
+    if (!stream) return
+    const video = videoRef.current
+    video.srcObject = stream
+    video.play().catch(() => {})
+    return () => { video.srcObject = null }
+  }, [stream])
 
   return (
     <aside className="camera-panel" aria-label="Webcam">

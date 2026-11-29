@@ -109,7 +109,7 @@ export function useHandTracking(videoRef, request, onFrame) {
 
         if (!isLive) {
           isLive = true
-          setSession({ request, status: 'live' })
+          setSession({ request, status: 'live', stream })
         }
       } catch {
         if (abort.signal.aborted) return
@@ -157,7 +157,7 @@ export function useHandTracking(videoRef, request, onFrame) {
         return
       }
 
-      setSession({ request, status: 'loading' })
+      setSession({ request, status: 'loading', stream })
       try {
         let backend
         try {
@@ -189,5 +189,5 @@ export function useHandTracking(videoRef, request, onFrame) {
 
   const current = session?.request === request ? session : null
   const status = request ? (current?.status || 'starting') : 'off'
-  return { handsRef, metricsRef, recordRender, status, message: current?.message }
+  return { handsRef, metricsRef, recordRender, status, stream: current?.stream, message: current?.message }
 }

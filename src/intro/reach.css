@@ -41,7 +41,6 @@
 }
 .reach-prompt p { margin: 0 0 14px; font-size: var(--type-sm); color: var(--heading); }
 .reach-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.reach-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .reach-visual {
   position: relative;
   z-index: 1;

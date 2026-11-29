@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, CircleCheck, FlipHorizontal2, Play, RotateCcw, ScanLine, Sparkles } from 'lucide-react'
 import { CameraPanel, TrackingDebug } from './CameraPanel.jsx'
+import { useCameraSession } from './CameraSession.jsx'
 import { CountUp, GlassCard, PillButton, SectionTitle } from './components/ui.jsx'
 import { signs } from './data/curriculum.js'
 import { useSignData } from './learn/SignPreview.jsx'
 import LightHandStage from './LightHandStage.jsx'
 import { scorePractice } from './practiceScore.js'
 import { useProgress } from './state/progress.js'
-import { useHandTracking } from './useHandTracking.js'
 import './styles/light-practice.css'
 
 const TeacherReplay = lazy(() => import('./learn/TeacherReplay.jsx'))
@@ -38,7 +38,6 @@ function Celebration({ word, xp }) {
 }
 
 export default function PracticeStudio({ onBack, context }) {
-  const [cameraRequest, setCameraRequest] = useState(null)
   const [signId, setSign] = useState(context?.signId ?? SIGN_IDS[0])
   const [speed, setSpeed] = useState(1)
   const [mirrored, setMirrored] = useState(false)
@@ -47,13 +46,12 @@ export default function PracticeStudio({ onBack, context }) {
   const [scores, setScores] = useState(null)
   const [earnedXP, setEarnedXP] = useState(0)
   const [debug, setDebug] = useState(false)
-  const videoRef = useRef(null)
   const reference = useRef(null)
   const missed = useRef(false)
   const successAction = useRef(null)
   const sign = signs[signId]
   const recording = useSignData(sign.dataUrl)
-  const tracking = useHandTracking(videoRef, cameraRequest)
+  const tracking = useCameraSession()
   const active = ['starting', 'loading', 'live'].includes(tracking.status)
   const busy = attempt === 'ready' || attempt === 'tracking' || attempt === 'success'
 
@@ -144,11 +142,11 @@ export default function PracticeStudio({ onBack, context }) {
 
   function toggleCamera() {
     if (active) {
-      setCameraRequest(null)
+      tracking.stopCamera()
       setScores(null)
       if (attempt !== 'success') setAttempt('idle')
     } else {
-      setCameraRequest(Symbol('camera request'))
+      tracking.startCamera()
     }
   }
 
@@ -156,7 +154,7 @@ export default function PracticeStudio({ onBack, context }) {
     setScores(null)
     setCountdown(3)
     setAttempt('ready')
-    if (!active) setCameraRequest(Symbol('camera request'))
+    if (!active) tracking.startCamera()
   }
 
   const feedback = {
@@ -240,7 +238,7 @@ export default function PracticeStudio({ onBack, context }) {
     </div>
 
     <GlassCard className="practice-bottom">
-      <CameraPanel debug={debug} handsRef={tracking.handsRef} videoRef={videoRef}
+      <CameraPanel debug={debug} handsRef={tracking.handsRef} stream={tracking.stream}
         status={tracking.status} message={tracking.message} onToggle={toggleCamera} />
       <div className="practice-progress">
         <p className="mono-label">{context ? 'Level progress' : 'Attempt progress'}</p>

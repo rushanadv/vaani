@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { LayoutGroup, MotionConfig } from 'framer-motion'
 import { levels } from './data/curriculum.js'
 import { useProgress } from './state/progress.js'
+import { CameraSession } from './CameraSession.jsx'
 import LevelMap from './learn/LevelMap.jsx'
 import LevelPlayer from './learn/LevelPlayer.jsx'
 import './styles.css'
@@ -102,7 +103,9 @@ export default function App() {
   }
 
   return <MotionConfig reducedMotion="user">
-    <LayoutGroup><AppShell path={path} go={navigate}>{screen}</AppShell></LayoutGroup>
+    <CameraSession path={path}>
+      <LayoutGroup><AppShell path={path} go={navigate}>{screen}</AppShell></LayoutGroup>
+    </CameraSession>
     {import.meta.env.DEV && path !== '/drive' && <ProgressDevPanel sessions={sessions} />}
   </MotionConfig>
 }

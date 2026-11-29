@@ -2,7 +2,7 @@ import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useIsPresent, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Camera } from 'lucide-react'
 import { CINEMATIC_EASE, GlassCard, PillButton } from '../components/ui.jsx'
-import { useHandTracking } from '../useHandTracking.js'
+import { useCameraSession } from '../CameraSession.jsx'
 import ReachScene from './ReachScene.jsx'
 import './reach.css'
 
@@ -17,29 +17,25 @@ class SceneBoundary extends Component {
 }
 
 export default function ReachIntro({ onContinue }) {
-  const [request, setRequest] = useState(null)
   const [connected, setConnected] = useState(false)
   const [available, setAvailable] = useState(true)
-  const video = useRef(null)
   const touched = useRef(false)
   const reduced = useReducedMotion()
   const present = useIsPresent()
-  const tracking = useHandTracking(video, present ? request : null)
+  const tracking = useCameraSession()
+  const { stopCamera } = tracking
   const live = tracking.status === 'live'
   const loading = tracking.status === 'loading' || tracking.status === 'starting'
   const continueRef = useRef(onContinue)
   continueRef.current = onContinue
   const showUnavailable = useCallback(() => {
     setAvailable(false)
-    setRequest(null)
-  }, [])
+    stopCamera()
+  }, [stopCamera])
 
   useEffect(() => {
     if (!connected || !present) return
-    const timer = window.setTimeout(() => {
-      setRequest(null)
-      continueRef.current()
-    }, reduced ? 160 : TRANSITION_MS)
+    const timer = window.setTimeout(() => continueRef.current(), reduced ? 160 : TRANSITION_MS)
     return () => window.clearTimeout(timer)
   }, [connected, present, reduced])
 
@@ -71,18 +67,17 @@ export default function ReachIntro({ onContinue }) {
         <ReachScene handsRef={tracking.handsRef} active={live && present} connected={connected}
           reduced={reduced} onTouch={connect} />
       </SceneBoundary>
-      <video className="reach-video" ref={video} muted playsInline aria-hidden="true" />
 
       <GlassCard as="section" className="reach-prompt" aria-label="Camera invitation">
         <p role="status">{prompt}</p>
         <div className="reach-actions">
-          {available && !live && !connected && <PillButton variant="primary" disabled={loading} onClick={() => setRequest(Symbol('intro camera'))}>
+          {available && !live && !connected && <PillButton variant="primary" disabled={loading} onClick={tracking.startCamera}>
             <Camera size={21} aria-hidden="true" /> {tracking.status === 'error' ? 'Try camera again' : 'Enable camera'}
           </PillButton>}
           <PillButton href="/learn" onClick={event => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
             event.preventDefault()
-            setRequest(null)
+            stopCamera()
             onContinue()
           }}>Continue without camera <ArrowRight size={20} aria-hidden="true" /></PillButton>
         </div>
