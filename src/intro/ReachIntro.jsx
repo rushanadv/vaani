@@ -23,15 +23,15 @@ export default function ReachIntro({ onContinue }) {
   const reduced = useReducedMotion()
   const present = useIsPresent()
   const tracking = useCameraSession()
-  const { stopCamera } = tracking
+  const { releasePageCamera, stopCamera } = tracking
   const live = tracking.status === 'live'
   const loading = tracking.status === 'loading' || tracking.status === 'starting'
   const continueRef = useRef(onContinue)
   continueRef.current = onContinue
   const showUnavailable = useCallback(() => {
     setAvailable(false)
-    stopCamera()
-  }, [stopCamera])
+    releasePageCamera()
+  }, [releasePageCamera])
 
   useEffect(() => {
     if (!connected || !present) return

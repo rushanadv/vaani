@@ -154,7 +154,7 @@ export default function PracticeStudio({ onBack, context }) {
     setScores(null)
     setCountdown(3)
     setAttempt('ready')
-    if (!active) tracking.startCamera()
+    tracking.startCamera()
   }
 
   const feedback = {

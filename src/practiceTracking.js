@@ -1,4 +1,4 @@
-import { FINGER_LANDMARKS } from './landmarks.js'
+import { FINGER_LANDMARKS } from './fingerLandmarks.js'
 import { HOLD_MS } from './handIdentity.js'
 
 const MIN_CUTOFF = 1.0

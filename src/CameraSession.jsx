@@ -2,24 +2,39 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useHandTracking } from './useHandTracking.js'
 
 const CameraContext = createContext(null)
+const CAMERA_OFF = { page: null, navigation: false, token: null }
 
 export function CameraSession({ path, children }) {
   const source = useRef(null)
-  const [pageRequest, setPageRequest] = useState(null)
-  const request = pageRequest?.path === path ? pageRequest.token : null
+  const [camera, setCamera] = useState(CAMERA_OFF)
+  const request = camera.navigation || camera.page === path ? camera.token : null
   const tracking = useHandTracking(source, request)
 
   useEffect(() => {
-    setPageRequest(current => current?.path === path ? current : null)
+    setCamera(current => current.page && current.page !== path ? { ...current, page: null } : current)
   }, [path])
 
   function startCamera() {
-    setPageRequest({ path, token: Symbol('camera session') })
+    setCamera(current => ({
+      ...current,
+      page: path,
+      token: request && tracking.status !== 'error' ? request : Symbol('page camera'),
+    }))
   }
 
-  const stopCamera = useCallback(() => setPageRequest(null), [])
+  function toggleNavigation() {
+    setCamera(current => current.navigation ? { ...current, navigation: false } : {
+      ...current,
+      navigation: true,
+      token: request && tracking.status !== 'error' ? request : Symbol('navigation camera'),
+    })
+  }
 
-  return <CameraContext.Provider value={{ ...tracking, startCamera, stopCamera }}>
+  const stopCamera = useCallback(() => setCamera(CAMERA_OFF), [])
+  const releasePageCamera = useCallback(() => setCamera(current => ({ ...current, page: null })), [])
+
+  return <CameraContext.Provider value={{ ...tracking, startCamera, stopCamera, releasePageCamera, toggleNavigation,
+    navigation: camera.navigation }}>
     <video ref={source} muted playsInline aria-hidden="true" className="tracking-source" />
     {children}
   </CameraContext.Provider>

@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, Check, CircleAlert, Flame, Gamepad2, Hand, Sparkles, X } from 'lucide-react'
+import { BookOpen, Check, CircleAlert, Flame, Gamepad2, Hand, MousePointer2, Sparkles, X } from 'lucide-react'
+import { useCameraSession } from '../CameraSession.jsx'
 import { useProgress } from '../state/progress.js'
 import { levels } from '../data/curriculum.js'
+import HandNavigation from '../navigation/HandNavigation.jsx'
 
 export const CINEMATIC_EASE = [0.22, 1, 0.36, 1]
 
@@ -95,6 +97,7 @@ function Atmosphere() {
 }
 
 export function AppShell({ path, go, children }) {
+  const camera = useCameraSession()
   const progress = useProgress(state => state.levels)
   const xp = useProgress(state => state.totalXP)
   const level = useProgress(state => state.playerLevel)
@@ -128,6 +131,10 @@ export function AppShell({ path, go, children }) {
           <PillButton href="/learn" aria-current={path === '/learn' || path.startsWith('/level/') ? 'page' : undefined} onClick={link('/learn')}><BookOpen size={16} />Learn</PillButton>
           <PillButton href="/practice" aria-current={path === '/practice' ? 'page' : undefined} onClick={link('/practice')}><Hand size={16} />Practice</PillButton>
           <PillButton href="/drive" aria-current={path === '/drive' ? 'page' : undefined} onClick={link('/drive')}><Gamepad2 size={16} />Drive</PillButton>
+          <PillButton className="hand-nav-toggle" aria-label="Hand navigation" aria-pressed={camera.navigation}
+            title="Hand navigation. Hold or pinch to select." onClick={camera.toggleNavigation}>
+            <MousePointer2 size={16} aria-hidden="true" /><span>Hand nav</span>
+          </PillButton>
         </nav>
         <div className="app-stats">
           <StatChip>Level {level}</StatChip>
@@ -138,11 +145,12 @@ export function AppShell({ path, go, children }) {
       </div>
     </header>
     <AnimatePresence mode="popLayout">
-      <motion.div className="app-content" key={path}
+      <motion.div className="app-content" data-screen-path={path} key={path}
         initial={reduced ? false : { opacity: 0, y: 12, scale: 1.012, filter: 'blur(7px)' }}
         animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none', transform: 'none' } }}
         exit={reduced ? undefined : { opacity: 0, scale: .99, transition: { duration: .24 } }}
         transition={{ duration: reduced ? 0 : .6, ease: CINEMATIC_EASE }}>{children}</motion.div>
     </AnimatePresence>
+    {camera.navigation && <HandNavigation camera={camera} path={path} />}
   </div>
 }

@@ -1,12 +1,6 @@
 import { Vector3 } from 'three'
 
-export const FINGER_LANDMARKS = {
-  thumb: [1, 2, 3, 4],
-  index: [5, 6, 7, 8],
-  middle: [9, 10, 11, 12],
-  ring: [13, 14, 15, 16],
-  pinky: [17, 18, 19, 20],
-}
+export { FINGER_LANDMARKS } from './fingerLandmarks.js'
 
 // Camera right stays right. The rig uses up for +Y and toward camera for +Z.
 const AXIS_SIGNS = { x: 1, y: -1, z: -1 }
