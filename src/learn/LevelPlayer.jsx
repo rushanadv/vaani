@@ -5,7 +5,7 @@ import { useProgress } from '../state/progress.js'
 import { useMira } from '../state/mira.js'
 import { CountUp, GlassCard, PillButton, Ring, Toast } from '../components/ui.jsx'
 import { ArrowLeft, Hand, Star, Trophy } from 'lucide-react'
-import SignPreview, { SignCredits } from './SignPreview.jsx'
+import SignPreview, { preloadReplays, SignCredits } from './SignPreview.jsx'
 
 const SPEED_SECONDS_PER_SIGN = 6
 const instructions = {
@@ -75,6 +75,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
   const [result, setResult] = useState(null)
   const [round, setRound] = useState(0)
   const reduced = useReducedMotion()
+  useEffect(() => preloadReplays(level.signIds), [level])
   const speedTime = useRef(run.speedRemaining)
   const speedExpired = useRef(Boolean(feedback?.timeout))
   const saveSpeedTime = useCallback(value => {
@@ -208,7 +209,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
           <motion.span className="exercise-disc" layoutId={`level-disc-${level.id}`}><Hand size={25} strokeWidth={1.5}/></motion.span>
           <h1>{instructions[exercise.type]}</h1>
         </div>
-        {['watch', 'copy', 'recognize'].includes(exercise.type) && <SignPreview key={signId} sign={sign} showName={!sign.videoUrl || exercise.type !== 'recognize'} />}
+        <SignPreview sign={sign} hidden={!['watch', 'copy', 'recognize'].includes(exercise.type)} showName={exercise.type !== 'recognize'} />
         {['recall', 'speed'].includes(exercise.type) && <p className="exercise-word">{sign.name}</p>}
         {isSpeed && <p className="exercise-detail">Sign {run.speedIndex + 1} of {exercise.signIds.length}</p>}
         {exercise.type === 'recognize' && <div className="answer-grid">

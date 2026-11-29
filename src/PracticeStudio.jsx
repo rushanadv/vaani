@@ -1,17 +1,16 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, CircleCheck, FlipHorizontal2, Play, RotateCcw, ScanLine, Sparkles } from 'lucide-react'
 import { CameraPanel, TrackingDebug } from './CameraPanel.jsx'
 import { useCameraSession } from './CameraSession.jsx'
 import { CountUp, GlassCard, PillButton, SectionTitle } from './components/ui.jsx'
 import { signs } from './data/curriculum.js'
-import { useSignData } from './learn/SignPreview.jsx'
+import { SyncedReplay, useSignData } from './learn/SignPreview.jsx'
 import LightHandStage from './LightHandStage.jsx'
 import { scorePractice } from './practiceScore.js'
 import { useProgress } from './state/progress.js'
 import { recordMiraAttempt, useMira } from './state/mira.js'
 import './styles/light-practice.css'
 
-const TeacherReplay = lazy(() => import('./learn/TeacherReplay.jsx'))
 const SIGN_IDS = Object.keys(signs)
 const COUNTDOWN_MS = 3000
 const SUCCESS_MS = 1500
@@ -202,9 +201,7 @@ export default function PracticeStudio({ onBack, context }) {
             onLoadedMetadata={event => { event.currentTarget.playbackRate = speed }} data-mirrored={mirrored} />
         </div>
         <figure className="teacher-example">
-          {recording?.data ? <Suspense fallback={<div className="teacher-replay"><p>Loading 3D replay…</p></div>}>
-            <TeacherReplay videoRef={reference} data={recording.data} mirrored={mirrored} />
-          </Suspense> : <div className="teacher-replay"><p>{recording?.error ? '3D replay unavailable' : 'Loading 3D replay…'}</p></div>}
+          <div className="teacher-replay" data-mirrored={mirrored}><SyncedReplay id={signId} videoRef={reference} /></div>
           <figcaption className="mono-label">Synced 3D replay</figcaption>
         </figure>
         <div className="reference-controls">

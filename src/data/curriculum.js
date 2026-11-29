@@ -7,7 +7,7 @@ const vocabulary = {
 
 const assets = `${import.meta.env?.BASE_URL ?? '/'}signs`
 export const signs = Object.fromEntries(Object.entries(vocabulary).map(([id, name]) => [id, {
-  name, videoUrl: `${assets}/videos/${id}.mp4`, posterUrl: `${assets}/posters/${id}.jpg`,
+  id, name, videoUrl: `${assets}/videos/${id}.mp4`, posterUrl: `${assets}/posters/${id}.jpg`,
   dataUrl: `${assets}/data/${id}.json`,
 }]))
 
