@@ -5,7 +5,7 @@ import { useCameraSession } from './CameraSession.jsx'
 import { CountUp, GlassCard, PillButton, SectionTitle } from './components/ui.jsx'
 import { signs } from './data/curriculum.js'
 import { SyncedReplay, useSignData } from './learn/SignPreview.jsx'
-import LightHandStage from './LightHandStage.jsx'
+import PracticeHands from './PracticeHands.jsx'
 import { scorePractice } from './practiceScore.js'
 import { useProgress } from './state/progress.js'
 import { recordMiraAttempt, useMira } from './state/mira.js'
@@ -219,10 +219,9 @@ export default function PracticeStudio({ onBack, context }) {
         </label>}
       </GlassCard>
 
-      <section className="stage practice-stage light-stage" aria-label="Your live light hand" data-state={attempt}>
+      <section className="stage practice-stage light-stage" aria-label="Your live 3D hands" data-state={attempt}>
         <div className="light-stage-label mono-label"><ScanLine size={16} /> Your hands</div>
-        <LightHandStage handsRef={tracking.handsRef} active={active} score={scores?.total}
-          celebrated={attempt === 'success'} recordRender={tracking.recordRender} />
+        <PracticeHands tracking={tracking} />
         {debug && <TrackingDebug {...tracking} />}
         {attempt === 'success' && <Celebration word={sign.name} xp={earnedXP} />}
       </section>
@@ -264,8 +263,8 @@ export default function PracticeStudio({ onBack, context }) {
       </div>
     </GlassCard>
     <footer className="credit">
-      Teacher model by Elena FF (Sketchfab), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-      {' '}<a href="https://sketchfab.com/3d-models/rigged-hand-eae97cc2a742413cb5338ab942b12c1e">Model source</a>.
+      Hand model by PolyOne Studio (Sketchfab), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+
       {' '}Sign videos by AI4Bharat, IIT Madras (INCLUDE), CC BY 4.0.
     </footer>
   </main>

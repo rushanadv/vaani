@@ -30,6 +30,7 @@ export function createTrackedHand(rig, material, pose) {
   return {
     label, cuff, wrist, segments,
     isVisible: () => material.visible,
+    everTracked: () => validAt !== null,
     getBindPoints() {
       const points = [wrist.getWorldPosition(new Vector3())]
       for (const { bone, child, from, to } of segments) {
