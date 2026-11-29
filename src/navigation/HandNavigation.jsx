@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { DWELL_MS, moveCursor, pinchState, steeringHand } from './gesture.js'
 import './hand-navigation.css'
 
-const CONTROLS = 'button:not(:disabled), a[href], [role="button"][tabindex]'
+const CONTROLS = 'button:not(:disabled), a[href], summary, [role="button"][tabindex]'
 const MANUAL_PAUSE_MS = 650
 const REARM_DISTANCE = 22
 const CLICK_FEEDBACK_MS = 320
