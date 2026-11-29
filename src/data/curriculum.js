@@ -64,7 +64,7 @@ const curriculum = [
     levels: [
       { id: 'say-hello-1', title: 'First greetings', type: 'learn', signIds: greetings.slice(0, 2) },
       { id: 'say-hello-2', title: 'Good and bad', type: 'learn', signIds: greetings.slice(2, 4) },
-      { id: 'say-hello-3', title: 'How are you?', type: 'learn', signIds: greetings.slice(4) },
+      { id: 'say-hello-3', title: 'Feelings', type: 'learn', signIds: greetings.slice(4) },
       { id: 'say-hello-review', title: 'Greetings review', type: 'review', signIds: greetings },
       { id: 'say-hello-speed', title: 'Speed round', type: 'speed', signIds: greetings },
       { id: 'say-hello-checkpoint', title: 'Chapter checkpoint', type: 'checkpoint', signIds: greetings },
