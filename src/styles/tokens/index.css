@@ -4,8 +4,9 @@
 @import '@fontsource/jetbrains-mono/latin-500.css';
 
 :root {
-  --mint-0:#e6f2ee; --mint-1:#cfe6df; --heading:#2f5d52; --body:#4e7f72; --text:#3d695d;
-  --jade:#3fae5a; --jade-ink:#216844; --blush:#f4b6cf; --charcoal:#21332e;
+  --navy:#261f55; --teal:#22a89a; --teal-ink:#146c63;
+  --mint-0:#e6f2ee; --mint-1:#cfe6df; --heading:var(--navy); --body:#4e7f72; --text:#3d695d;
+  --jade:#3fae5a; --jade-ink:#216844; --blush:#f4b6cf; --charcoal:var(--navy);
   --glass:rgba(255,255,255,.55); --glass-line:rgba(255,255,255,.6);
   --shadow:inset 0 1px 0 #fff,0 2px 8px #2c654618,0 20px 56px #2a654720;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
@@ -22,5 +23,5 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 a { color:inherit; }
 progress { appearance:none; height:8px; border:0; border-radius:var(--pill); background:#c9e0d6; overflow:hidden; }
 progress::-webkit-progress-bar { background:#c9e0d6; }
-progress::-webkit-progress-value { background:linear-gradient(90deg,#3a9865,#59bb80); border-radius:var(--pill); }
-progress::-moz-progress-bar { background:#3a9865; border-radius:var(--pill); }
+progress::-webkit-progress-value { background:linear-gradient(90deg,var(--teal-ink),var(--teal)); border-radius:var(--pill); }
+progress::-moz-progress-bar { background:var(--teal); border-radius:var(--pill); }

@@ -91,7 +91,7 @@ export default function ReachIntro({ onContinue }) {
     onPointerCancel={() => { pointer.current = null }}>
     <div className="reach-compose">
       <div className="reach-copy">
-        <p className="mono-label reach-kicker">Reach out</p>
+        <p className="mono-label reach-kicker">Every hand has a voice</p>
         <h1 className="reach-title" aria-label="Some conversations start with hands">
           {LINES.map((line, i) => <motion.span key={line} aria-hidden="true"
             initial={reduced ? false : { opacity: 0, y: 22, filter: 'blur(16px)' }}

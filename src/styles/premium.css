@@ -195,3 +195,10 @@
 .app-settings-items button svg:last-child:not(:first-child) { margin-left: auto; }
 @media (max-width: 480px) { .app-settings summary { min-width: 38px; padding-inline: 8px; } }
 @media (max-width: 360px) { .app-top:not(.app-top--intro) .app-stats > .stat-chip:nth-child(3) { display: none; } }
+
+.app-brand img { display: block; height: 40px; width: auto; }
+.app-tagline { position: relative; padding: 12px 20px 24px; color: var(--navy); text-align: center; font: italic 600 var(--type-sm) var(--display); }
+.app-root .ring-fill, .app-root .depth-ruler b { stroke: var(--teal); }
+.app-root .depth-ruler b, .app-root .match-meter i { background: var(--teal); }
+.app-root .pill--primary:hover, .app-root .learn-primary:hover { background: #3a326e; }
+.app-root .pill[aria-current], .app-root .pill[aria-pressed=true] { color: var(--teal-ink); }

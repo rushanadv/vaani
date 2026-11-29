@@ -162,7 +162,7 @@ export function AppShell({ path, go, children }) {
         <i><b style={{ '--depth': completed / levels.length }} /></i>
       </div>}
       <div className="app-top-inner">
-        <a className="app-brand" href="/" onClick={link('/')} aria-label="Vaani"><span><Hand size={22}/></span><strong>Vaani</strong></a>
+        <a className="app-brand" href="/" onClick={link('/')} aria-label="Vaani"><img src={`${import.meta.env.BASE_URL}brand/vaani-logo.png`} alt="" /></a>
         {intro ? <a className="app-intro-skip" href="/learn" onClick={link('/learn')}>Skip</a> : <>
         <nav aria-label="Main navigation" className="app-links">
           <PillButton href="/learn" aria-current={path === '/learn' || path.startsWith('/level/') ? 'page' : undefined} onClick={link('/learn')}><BookOpen size={16} />Learn</PillButton>
@@ -186,6 +186,7 @@ export function AppShell({ path, go, children }) {
         transition={{ duration: reduced ? 0 : .6, ease: CINEMATIC_EASE }}>{children}</motion.div>
     </AnimatePresence>
     {camera.navigation && !intro && <HandNavigation camera={camera} path={path} />}
+    {!intro && path !== '/drive' && <footer className="app-tagline">Every hand has a voice</footer>}
     <Mira path={path} />
   </div>
 }
