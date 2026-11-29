@@ -186,19 +186,19 @@
 .app-top--intro { position: absolute; inset: 0 0 auto; background: transparent; border: 0; backdrop-filter: none; padding: 23px clamp(20px, 4vw, 58px); }
 .app-top--intro .app-top-inner { display: flex; justify-content: space-between; }
 .app-intro-skip { display: grid; min-height: 44px; padding: 0 10px; align-items: center; font-size: var(--type-sm); text-underline-offset: .25em; }
-.app-settings { position: relative; }
-.app-settings summary { list-style: none; min-width: 50px; padding-inline: 12px; }
-.app-settings summary::-webkit-details-marker { display: none; }
-.app-settings-items { position: absolute; right: 0; top: calc(100% + 10px); min-width: 220px; padding: 7px; background: #f4fff5f2; }
-.app-settings-items :is(a, button) { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 7px 10px; text-align: left; font-size: var(--type-sm); border: 0; border-radius: var(--r1); background: transparent; color: var(--heading); cursor: pointer; text-decoration: none; white-space: nowrap; }
-.app-settings-items :is(a, button):is(:hover,:focus-visible) { background: #d5ebe0; }
-.app-settings-items button svg:last-child:not(:first-child) { margin-left: auto; }
-@media (max-width: 480px) { .app-settings summary { min-width: 38px; padding-inline: 8px; } }
-@media (max-width: 360px) { .app-top:not(.app-top--intro) .app-stats > .stat-chip:nth-child(3) { display: none; } }
-
 .app-brand img { display: block; height: 40px; width: auto; }
 .app-tagline { position: relative; padding: 12px 20px 24px; color: var(--navy); text-align: center; font: italic 600 var(--type-sm) var(--display); }
 .app-root .ring-fill, .app-root .depth-ruler b { stroke: var(--teal); }
 .app-root .depth-ruler b, .app-root .match-meter i { background: var(--teal); }
 .app-root .pill--primary:hover, .app-root .learn-primary:hover { background: #3a326e; }
 .app-root .pill[aria-current], .app-root .pill[aria-pressed=true] { color: var(--teal-ink); }
+
+html { scroll-padding-top: calc(var(--header-offset, var(--app-header)) + 12px); }
+.app-content .drive-stage { height: calc(100svh - var(--header-offset, var(--app-header))); }
+.app-root .app-links { flex-wrap: wrap; justify-content: center; }
+.app-links .pill small { font-size: var(--type-xs); font-weight: 400; }
+@media (max-width: 1120px) {
+  .app-root[data-page="/learn"] .app-top-inner { grid-template-columns: minmax(0,1fr) auto; }
+  .app-root[data-page="/learn"] .app-links { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 480px) { .app-brand img { height: 34px; } }

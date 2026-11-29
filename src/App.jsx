@@ -34,8 +34,12 @@ function ProgressDevPanel({ sessions }) {
   </GlassCard>
 }
 
+function routePath(path) {
+  return path.replace(/\/+$/, '') || '/'
+}
+
 export default function App() {
-  const [path, setPath] = useState(location.pathname)
+  const [path, setPath] = useState(() => routePath(location.pathname))
   const [reachArrival, setReachArrival] = useState(false)
   const sessions = useRef({})
   const mapScroll = useRef(null)
@@ -46,9 +50,12 @@ export default function App() {
 
   useEffect(() => {
     const update = () => {
-      if (location.pathname !== '/learn') setReachArrival(false)
-      setPath(location.pathname)
+      const next = routePath(location.pathname)
+      if (next !== location.pathname) history.replaceState(history.state, '', next + location.search + location.hash)
+      if (next !== '/learn') setReachArrival(false)
+      setPath(next)
     }
+    update()
     const syncDay = () => useProgress.getState().syncDay()
     history.scrollRestoration = 'manual'
     syncDay()

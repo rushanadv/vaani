@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, Check, CircleAlert, Flame, Gamepad2, Hand, MousePointer2, Settings, Sparkles, X } from 'lucide-react'
+import { BookOpen, Check, CircleAlert, Flame, Gamepad2, Hand, MousePointer2, Sparkles, X } from 'lucide-react'
 import { useCameraSession } from '../CameraSession.jsx'
 import { useProgress } from '../state/progress.js'
 import { levels } from '../data/curriculum.js'
@@ -98,37 +98,6 @@ function Atmosphere() {
   </div>
 }
 
-function SettingsMenu({ path, link, camera, miraEnabled, toggleMira }) {
-  const panel = useRef(null)
-  useEffect(() => {
-    panel.current.open = false
-  }, [path])
-  useEffect(() => {
-    function outside(event) {
-      if (!panel.current.contains(event.target)) panel.current.open = false
-    }
-    document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
-  }, [])
-  return <details className="app-settings" ref={panel} onKeyDown={event => {
-    if (event.key === 'Escape' && panel.current.open) {
-      panel.current.open = false
-      panel.current.querySelector('summary').focus()
-    }
-  }}>
-    <summary className="pill" aria-label="Settings"><Settings size={20} aria-hidden="true" /></summary>
-    <GlassCard className="app-settings-items">
-      <a href="/drive" onClick={link('/drive')} aria-current={path === '/drive' ? 'page' : undefined}><Gamepad2 size={18} />Drive</a>
-      <button type="button" aria-label="Hand navigation" aria-pressed={camera.navigation} onClick={camera.toggleNavigation}>
-        <MousePointer2 size={18} />Hand navigation {camera.navigation && <Check size={16} />}
-      </button>
-      <button type="button" aria-label="Mira guide" aria-pressed={miraEnabled} onClick={toggleMira}>
-        <Sparkles size={18} />Mira {miraEnabled && <Check size={16} />}
-      </button>
-    </GlassCard>
-  </details>
-}
-
 export function AppShell({ path, go, children }) {
   const camera = useCameraSession()
   const miraEnabled = useMira(state => state.enabled)
@@ -143,6 +112,16 @@ export function AppShell({ path, go, children }) {
   const previous = useRef(xp)
   const [burst, setBurst] = useState(null)
   const intro = path === '/'
+  const learn = path === '/learn'
+  const header = useRef(null)
+  useLayoutEffect(() => {
+    const element = header.current
+    const sync = () => document.documentElement.style.setProperty('--header-offset', `${intro ? 0 : element.offsetHeight}px`)
+    const observer = new ResizeObserver(sync)
+    observer.observe(element)
+    sync()
+    return () => observer.disconnect()
+  }, [intro])
   useEffect(() => {
     if (xp > previous.current && !reduced) setBurst(xp)
     previous.current = xp
@@ -156,7 +135,7 @@ export function AppShell({ path, go, children }) {
   }
   return <div className="app-root" data-page={path}>
     <Atmosphere />
-    <header className={`app-top${intro ? ' app-top--intro' : ''}`}>
+    <header ref={header} className={`app-top${intro ? ' app-top--intro' : ''}`}>
       {!intro && <div className="depth-ruler" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={levels.length} aria-valuenow={completed}>
         <span>COURSE DEPTH <strong>{String(completed).padStart(2,'0')} / {levels.length}</strong></span>
         <i><b style={{ '--depth': completed / levels.length }} /></i>
@@ -167,13 +146,17 @@ export function AppShell({ path, go, children }) {
         <nav aria-label="Main navigation" className="app-links">
           <PillButton href="/learn" aria-current={path === '/learn' || path.startsWith('/level/') ? 'page' : undefined} onClick={link('/learn')}><BookOpen size={16} />Learn</PillButton>
           <PillButton href="/practice" aria-current={path === '/practice' ? 'page' : undefined} onClick={link('/practice')}><Hand size={16} />Practice</PillButton>
+          {learn && <>
+            <PillButton href="/drive" onClick={link('/drive')}><Gamepad2 size={16} />Drive</PillButton>
+            <PillButton aria-pressed={camera.navigation} onClick={camera.toggleNavigation}><MousePointer2 size={16} />Hand navigation <small>{camera.navigation ? 'On' : 'Off'}</small></PillButton>
+            <PillButton aria-pressed={miraEnabled} onClick={toggleMira}><Sparkles size={16} />Mira <small>{miraEnabled ? 'On' : 'Off'}</small></PillButton>
+          </>}
         </nav>
         <div className="app-stats">
           <StatChip>Level {level}</StatChip>
           <StatChip icon={Sparkles} tone="jade" burst={burst}><CountUp value={xp} /> XP</StatChip>
           <StatChip icon={Flame} tone="blush"><span aria-label={`${streak} day streak`}>{streak}</span></StatChip>
           <StatChip><Ring ratio={today / goal} label={`Daily goal ${today} of ${goal} XP`}><span>{Math.min(100, Math.round(today / goal * 100))}%</span></Ring></StatChip>
-          <SettingsMenu {...{ path, link, camera, miraEnabled, toggleMira }} />
         </div>
         </>}
       </div>

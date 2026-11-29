@@ -130,7 +130,7 @@
 }
 .atlas-layout { max-width: var(--atlas-width); margin: 0 auto; }
 .atlas-sidebar { display: none; }
-.atlas-chapter { scroll-margin-top: calc(var(--app-header) + 24px); }
+.atlas-chapter { scroll-margin-top: 12px; }
 .atlas-chapter + .atlas-chapter { margin-top: 76px; }
 .atlas-section-rule { display: flex; gap: 18px; align-items: center; margin: 34px 0 5px; }
 .atlas-section-rule span, .atlas-kicker, .atlas-orb-caption > span {
