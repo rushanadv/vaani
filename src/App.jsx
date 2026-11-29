@@ -43,8 +43,6 @@ export default function App() {
   const [reachArrival, setReachArrival] = useState(false)
   const sessions = useRef({})
   const mapScroll = useRef(null)
-  const practiceReturn = useRef('/learn')
-  const practiceContext = useRef(null)
   const level = levels.find(level => path === `/level/${level.id}`)
   const status = useProgress(state => level ? state.levels[level.id].status : null)
 
@@ -78,14 +76,6 @@ export default function App() {
     setPath(next)
   }
 
-  function navigate(next) {
-    if (next === '/practice' && next !== path) {
-      practiceReturn.current = '/learn'
-      practiceContext.current = null
-    }
-    go(next)
-  }
-
   let screen
   if (path === '/') {
     screen = <Suspense fallback={<p className="learn-loading">Loading…</p>}>
@@ -105,23 +95,19 @@ export default function App() {
     </Suspense>
   } else if (path === '/practice') {
     screen = <Suspense fallback={<p className="learn-loading">Loading webcam practice…</p>}>
-      <PracticeStudio context={practiceContext.current} onBack={() => go(practiceReturn.current)} />
+      <PracticeStudio onBack={() => go('/learn')} />
     </Suspense>
   } else if (level && status !== 'locked') {
-    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} onPractice={(id, context) => {
-      practiceContext.current = context
-      practiceReturn.current = `/level/${id}`
-      go('/practice')
-    }} />
+    screen = <LevelPlayer key={level.id} level={level} sessions={sessions} go={go} />
   } else {
-    screen = <LevelMap go={navigate} sessions={sessions} reachArrival={reachArrival && path === '/learn'}
+    screen = <LevelMap go={go} sessions={sessions} reachArrival={reachArrival && path === '/learn'}
       scrollPosition={mapScroll.current} saveScroll={value => { mapScroll.current = value }} />
   }
 
   return <MotionConfig reducedMotion="user">
     <CameraSession path={path}>
-      <LayoutGroup><AppShell path={path} go={navigate}>{screen}</AppShell></LayoutGroup>
+      <LayoutGroup><AppShell path={path} go={go}>{screen}</AppShell></LayoutGroup>
     </CameraSession>
-    {import.meta.env.DEV && path !== '/drive' && <ProgressDevPanel sessions={sessions} />}
+    {import.meta.env.DEV && path === '/learn' && <ProgressDevPanel sessions={sessions} />}
   </MotionConfig>
 }

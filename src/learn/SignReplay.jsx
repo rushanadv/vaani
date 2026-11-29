@@ -8,11 +8,12 @@ import { prepareStudioHands } from '../rigs/polyone/studioMaterial.js'
 const MODEL = import.meta.env.BASE_URL + POLYONE_ASSET_PATH
 export function preloadReplayModel() { useGLTF.preload(MODEL) }
 
-function RecordedHands({ videoRef, recording }) {
+function RecordedHands({ videoRef, recording, hidden }) {
   const { scene } = useGLTF(MODEL)
   const adapter = useMemo(() => createPolyOneAdapter(scene), [scene])
   const mixer = useMemo(() => new AnimationMixer(adapter.mount), [adapter])
   const camera = useThree(state => state.camera)
+  const invalidate = useThree(state => state.invalidate)
   const { width, height } = useThree(state => state.size)
   useEffect(() => {
     const disposeNormal = prepareStudioHands(adapter.mount)
@@ -37,6 +38,33 @@ function RecordedHands({ videoRef, recording }) {
     return () => { action.stop(); mixer.uncacheClip(clip) }
   }, [recording, mixer, adapter])
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (hidden || !video || !recording) return
+    const hasFrameCallback = typeof video.requestVideoFrameCallback === 'function'
+    let frame
+    let lastTime
+    function schedule() {
+      frame = hasFrameCallback ? video.requestVideoFrameCallback(paint) : requestAnimationFrame(paint)
+    }
+    function paint() {
+      if (video.currentTime !== lastTime) {
+        lastTime = video.currentTime
+        invalidate()
+      }
+      schedule()
+    }
+    const seek = () => invalidate()
+    video.addEventListener('seeked', seek)
+    invalidate()
+    schedule()
+    return () => {
+      if (hasFrameCallback) video.cancelVideoFrameCallback(frame)
+      else cancelAnimationFrame(frame)
+      video.removeEventListener('seeked', seek)
+    }
+  }, [hidden, invalidate, recording, videoRef])
+
   useFrame(() => {
     if (recording) mixer.setTime(Math.min(recording.clip.duration - .001, videoRef.current?.currentTime ?? 0))
   })
@@ -55,13 +83,13 @@ function RecordedHands({ videoRef, recording }) {
 
 export default function SignReplay({ videoRef, recording, hidden }) {
   return <div className="sign-replay" data-recorded={recording?.clip.name}>
-    <Canvas frameloop={hidden ? 'never' : 'always'} orthographic camera={{ position: [0, 0, 2], near: .01, far: 8 }} dpr={[1, 1.3]}
+    <Canvas frameloop={hidden ? 'never' : 'demand'} orthographic camera={{ position: [0, 0, 2], near: .01, far: 8 }} dpr={1}
       fallback={<p className="sign-replay-status">3D replay needs WebGL.</p>}>
       <color attach="background" args={['#e5f2ec']} />
       <hemisphereLight args={['#fff5e6', '#a0c7c0', 2]} />
       <directionalLight position={[1, 2, 3]} color="#fff2df" intensity={2} />
       <directionalLight position={[-2, 1, -2]} color="#baf2eb" intensity={1} />
-      <Suspense fallback={null}><RecordedHands {...{ videoRef, recording }} /></Suspense>
+      <Suspense fallback={null}><RecordedHands {...{ videoRef, recording, hidden }} /></Suspense>
     </Canvas>
   </div>
 }

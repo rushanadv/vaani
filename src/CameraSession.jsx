@@ -8,7 +8,7 @@ export function CameraSession({ path, children }) {
   const source = useRef(null)
   const [camera, setCamera] = useState(CAMERA_OFF)
   const request = camera.navigation || camera.page === path ? camera.token : null
-  const tracking = useHandTracking(source, request)
+  const tracking = useHandTracking(source, request, path === '/practice' || path.startsWith('/level/'))
 
   useEffect(() => {
     setCamera(current => current.page && current.page !== path ? { ...current, page: null } : current)

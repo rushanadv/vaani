@@ -68,26 +68,27 @@ export function SyncedReplay({ videoRef, data, id = data?.id, hidden }) {
   </>
 }
 
-export default function SignPreview({ sign, showName, hidden = false, speed = 1 }) {
+export default function SignPreview({ sign, showName, hidden = false, speed = 1, compact = false }) {
   const video = useRef(null)
   const id = sign?.id
   useEffect(() => {
     const element = video.current
     if (!element) return
     element.playbackRate = speed
+    if (speed < 1 && element.readyState) element.currentTime = 0
     if (hidden) element.pause()
     else element.play().catch(() => {})
   }, [hidden, id, speed])
-  return <div className="sign-demonstration" hidden={hidden}>
+  return <div className="sign-demonstration" hidden={hidden} data-compact={compact}>
     {showName && sign && <strong className="sign-name">{sign.name}</strong>}
     <div className="sign-panes" aria-label="Sign video and synced 3D hand replay">
       <figure>
         <video ref={video} className="sign-preview" src={sign?.videoUrl} poster={sign?.posterUrl}
-          aria-label={showName ? `${sign?.name} demonstration` : 'Sign demonstration'} controls loop muted playsInline />
+          aria-label={showName ? `${sign?.name} demonstration` : 'Sign demonstration'} controls={!compact} loop muted playsInline />
         <figcaption>Sign video</figcaption>
       </figure>
       <figure>
-        <SyncedReplay {...{ id, hidden }} videoRef={video} />
+        <SyncedReplay id={id} hidden={hidden || compact} videoRef={video} />
         <figcaption>Synced 3D hands</figcaption>
       </figure>
     </div>

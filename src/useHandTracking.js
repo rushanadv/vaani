@@ -34,9 +34,11 @@ function cameraError(error) {
   }
 }
 
-export function useHandTracking(videoRef, request, onFrame) {
-  const frameListener = useRef(onFrame)
-  frameListener.current = onFrame
+export function useHandTracking(videoRef, request, needsBody) {
+  const bodyEnabled = useRef(needsBody)
+  bodyEnabled.current = needsBody
+  const bodyRef = useRef(null)
+  const routedRef = useRef({})
   const handsRef = useRef({})
   const metricsRef = useRef({ render: {}, inference: {}, mode: null })
   const recordRender = (now) => recordRate(metricsRef.current.render, now)
@@ -77,6 +79,8 @@ export function useHandTracking(videoRef, request, onFrame) {
       inference?.close()
       inference = null
       handsRef.current = {}
+      routedRef.current = {}
+      bodyRef.current = null
       metricsRef.current.inference = {}
       metricsRef.current.latency = {}
       metricsRef.current.mode = null
@@ -96,16 +100,17 @@ export function useHandTracking(videoRef, request, onFrame) {
       lastVideoTime = videoTime
       busy = true
       try {
-        const { result, inferenceMs } = await inference.detect(video, now)
+        const { result, body, bodyError, inferenceMs } = await inference.detect(video, now, bodyEnabled.current)
         if (abort.signal.aborted) return
         const receivedMs = performance.now()
         metricsRef.current.raw = result.landmarks.map((_, i) => result.handedness[i]?.[0] ? `${result.handedness[i][0].categoryName} ${Math.round(result.handedness[i][0].score * 100)}%` : '?')
         const videoAspect = video.videoWidth / video.videoHeight
         routed = resolveHands(result, routed, now, receivedMs, Number.isFinite(videoAspect) && videoAspect > 0 ? videoAspect : undefined)
+        routedRef.current = routed
         handsRef.current = filter(routed)
         recordRate(metricsRef.current.latency ??= {}, receivedMs, receivedMs - now)
         recordRate(metricsRef.current.inference, performance.now(), inferenceMs)
-        frameListener.current?.(handsRef.current, now)
+        bodyRef.current = body ? { ...body, receivedMs, aspect: videoAspect } : bodyError ? { error: true } : null
 
         if (!isLive) {
           isLive = true
@@ -189,5 +194,5 @@ export function useHandTracking(videoRef, request, onFrame) {
 
   const current = session?.request === request ? session : null
   const status = request ? (current?.status || 'starting') : 'off'
-  return { handsRef, metricsRef, recordRender, status, stream: current?.stream, message: current?.message }
+  return { handsRef, routedRef, bodyRef, metricsRef, recordRender, status, stream: current?.stream, message: current?.message }
 }

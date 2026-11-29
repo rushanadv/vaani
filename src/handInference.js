@@ -1,3 +1,5 @@
+import { createBodyTracker } from './checker/bodyTracking.js'
+
 const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm'
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
 
@@ -17,14 +19,29 @@ export async function createDetector(canvas) {
 
 export async function createMainInference() {
   const detector = await createDetector()
+  let bodyTracker, bootBody, closed = false, bodyError
   return {
     mode: 'main',
-    async detect(video, timestamp) {
+    async detect(video, timestamp, body) {
+      if (body && !bootBody) bootBody = createBodyTracker().then(value => {
+        if (closed) value.close()
+        else bodyTracker = value
+      }).catch(() => { bodyError = true })
       const started = performance.now()
       const result = detector.detectForVideo(video, timestamp)
-      return { result, inferenceMs: performance.now() - started }
+      let pose = null
+      if (body && bodyTracker && !bodyError) {
+        try {
+          pose = bodyTracker.sample(video, timestamp)
+        } catch {
+          bodyError = true
+          bodyTracker.close()
+          bodyTracker = null
+        }
+      }
+      return { result, body: pose, bodyError, inferenceMs: performance.now() - started }
     },
-    close: () => detector.close(),
+    close() { closed = true; bodyTracker?.close(); detector.close() },
   }
 }
 
@@ -70,14 +87,14 @@ export function createWorkerInference(signal) {
   signal.addEventListener('abort', close, { once: true })
   return exchange({ type: 'start' }, [], 12000).then(() => ({
     mode: 'worker',
-    async detect(video, timestamp) {
+    async detect(video, timestamp, body) {
       const frame = await createImageBitmap(video)
       if (closed) {
         frame.close()
         throw new Error('Hand inference worker closed')
       }
       try {
-        return await exchange({ type: 'frame', frame, timestamp }, [frame], 2500)
+        return await exchange({ type: 'frame', frame, timestamp, body }, [frame], 2500)
       } catch (error) {
         frame.close()
         throw error

@@ -1,0 +1,34 @@
+.signing-attempt { --capture-height: clamp(270px, 47vh, 490px); margin: 12px 0; }
+.signing-stage { position: relative; height: var(--capture-height); overflow: hidden; border: 1px solid #fff; border-radius: 22px; background: radial-gradient(ellipse at 50% 40%, #edf9ef, #c6ddd5); }
+.signing-stage[data-tracking=true] { box-shadow: inset 0 0 28px #22a89a36, 0 0 0 2px #22a89a58; }
+.signing-indicator { position: absolute; top: 13px; left: 13px; display: flex; gap: 8px; align-items: center; padding: 6px 13px; border-radius: var(--pill); background: #f8fff8e8; color: var(--navy); font-size: var(--type-sm); font-weight: 600; }
+.signing-indicator i { width: 9px; height: 9px; border-radius: 50%; background: #65717f; }
+.signing-indicator i[data-visible=true] { background: var(--teal); box-shadow: 0 0 10px #22a89a90; }
+.signing-attempt[data-state=success] .signing-indicator { animation: signing-success .6s ease both; background: #d1f3e6; }
+@keyframes signing-success { 40% { transform: scale(1.07); box-shadow: 0 0 24px #22a89a8c; } }
+.signing-feedback p { margin: 9px 0; color: var(--navy); font-size: var(--type-sm); }
+.signing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.signing-skip { cursor: pointer; background: none; border: 0; text-decoration: underline; font-size: var(--type-sm); color: var(--navy); }
+.signing-dominant { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; align-items: center; font-size: var(--type-sm); }
+.signing-dominant select { min-height: 38px; border: 1px solid #8dc9bd; border-radius: 10px; background: #f2faf5; color: var(--navy); padding: 2px 8px; }
+.signing-debug { padding: 12px; font-size: .7rem; }
+.signing-debug svg[role=img] { width: min(160px,100%); display: block; }
+.exercise-panel[data-copy=true] .sign-demonstration[data-compact=true] { position: absolute; top: 10px; right: 10px; z-index: 1; width: min(25%,158px); padding: 5px; border-radius: 9px; background: #f8fff76e; }
+.exercise-panel[data-copy=true] .sign-demonstration[data-compact=true] .sign-name,
+.exercise-panel[data-copy=true] .sign-demonstration[data-compact=true] figcaption,
+.exercise-panel[data-copy=true] .sign-demonstration[data-compact=true] figure:last-child { display: none; }
+.exercise-panel[data-copy=true] .sign-demonstration[data-compact=true] .sign-panes { grid-template-columns: 1fr; }
+.exercise-panel[data-copy=true] .signing-workspace { position: relative; }
+.signing-attempt .practice-hands { position: absolute; inset: 0; }
+.exercise-panel[data-copy=true] .practice-hands { right: min(23%, 154px); }
+@media (prefers-reduced-motion: reduce) { .signing-attempt[data-state=success] .signing-indicator { animation: none; } }
+
+.sign-demonstration[hidden], .signing-webcam[hidden] { display: none; }
+.signing-webcam { position: absolute; bottom: 10px; right: 10px; width: min(25%, 150px); border: 1px solid #fff; border-radius: 9px; transform: scaleX(-1); }
+.signing-award { position: absolute; inset: 0; display: flex; gap: 6px; align-items: center; justify-content: center; color: var(--navy); font: 650 var(--type-lg) var(--display); pointer-events: none; background: radial-gradient(ellipse at center, #f1fff4f0, transparent 63%); animation: signing-success .6s ease both; }
+.practice-signing-workspace { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.practice-signing-workspace .signing-attempt { margin-top: 0; }
+.practice-signing-workspace .tracking-debug { position: static; pointer-events: none; }
+.practice-camera-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 760px) { .practice-signing-workspace { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .signing-award { animation: none; } }

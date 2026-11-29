@@ -28,12 +28,12 @@ export const useMira = create(persist((set, get) => ({
 
 const misses = new Map()
 
-export function recordMiraAttempt(signId, passed, tip) {
+export function recordMiraAttempt(signId, passed, tip, path = '/practice') {
   if (passed) {
     misses.delete(signId)
     return
   }
   const count = (misses.get(signId) ?? 0) + 1
   misses.set(signId, count)
-  if (count === 2) useMira.getState().show('encourage', '/practice', tip)
+  if (count === 2) useMira.getState().show('encourage', path, tip)
 }

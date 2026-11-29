@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { generateExercises, levels, signs } from '../data/curriculum.js'
 import { useProgress } from '../state/progress.js'
 import { useMira } from '../state/mira.js'
 import { CountUp, GlassCard, PillButton, Ring, Toast } from '../components/ui.jsx'
 import { ArrowLeft, Hand, Star, Trophy } from 'lucide-react'
+import { useCameraSession } from '../CameraSession.jsx'
 import SignPreview, { preloadReplays, SignCredits } from './SignPreview.jsx'
 
-const SPEED_SECONDS_PER_SIGN = 6
+const loadSigning = () => import('../checker/SigningAttempt.jsx')
+const SigningAttempt = lazy(loadSigning)
+const SPEED_SECONDS_PER_SIGN = 10
 const instructions = {
   watch: 'Watch the sign',
   copy: 'Copy the sign',
@@ -69,13 +72,19 @@ function Results({ result, onContinue, onRetry }) {
   </GlassCard>
 }
 
-export default function LevelPlayer({ level, sessions, go, onPractice }) {
+export default function LevelPlayer({ level, sessions, go }) {
   const [run, setRun] = useState(() => sessions.current[level.id] ?? newRun(level))
   const [feedback, setFeedback] = useState(() => sessions.current[level.id]?.feedback ?? null)
   const [result, setResult] = useState(null)
   const [round, setRound] = useState(0)
+  const [review, setReview] = useState(false)
+  const [signingState, setSigningState] = useState('ready')
+  const camera = useCameraSession()
   const reduced = useReducedMotion()
-  useEffect(() => preloadReplays(level.signIds), [level])
+  useEffect(() => {
+    preloadReplays(level.signIds)
+    loadSigning().then(module => module.preloadTemplates(level.signIds)).catch(() => {})
+  }, [level])
   const speedTime = useRef(run.speedRemaining)
   const speedExpired = useRef(Boolean(feedback?.timeout))
   const saveSpeedTime = useCallback(value => {
@@ -87,10 +96,8 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
   const sign = signs[signId]
   const isSpeed = exercise?.type === 'speed'
   const hasCameraExercise = ['copy', 'recall', 'speed'].includes(exercise?.type)
-  const accuracy = run.answered ? run.correct / run.answered : 0
   const completed = useProgress(state => state.levels[level.id].status === 'completed')
 
-  // Keep the current prompt when the learner leaves for camera practice.
   function save(next) {
     sessions.current[level.id] = next
     setRun(next)
@@ -98,6 +105,8 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
 
   function move(next, keepClock = false) {
     setFeedback(null)
+    setReview(false)
+    setSigningState('ready')
     delete next.feedback
     delete next.practiceMissed
     if (!keepClock) {
@@ -111,6 +120,7 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
     }
     const summary = useProgress.getState().finishLevel(level.id, next.answered ? next.correct / next.answered : 0)
     delete sessions.current[level.id]
+    camera.releasePageCamera()
     if (summary) {
       setResult({ ...summary, xp: next.xp + summary.bonus })
       useMira.getState().show('celebrate', `/level/${level.id}`)
@@ -146,7 +156,9 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
     if (speedExpired.current) return
     speedExpired.current = true
     const next = { ...run }
-    for (const id of exercise.signIds.slice(run.speedIndex)) grade(next, exercise, id, false)
+    const skipped = exercise.signIds.slice(run.speedIndex)
+    next.answered += skipped.length
+    if (!exercise.retry) next.queue = [...next.queue, { type: 'speed', signIds: skipped, retry: true }]
     const timedOut = { passed: false, timeout: true }
     save({ ...next, speedRemaining: 0, feedback: timedOut })
     setFeedback(timedOut)
@@ -161,6 +173,8 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
     save(next)
     setFeedback(null)
     setResult(null)
+    setReview(false)
+    setSigningState('ready')
   }
 
   function leave(action) {
@@ -168,24 +182,18 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
     action()
   }
 
-  function openCameraPractice() {
-    leave(() => onPractice(level.id, {
-      signId, title: level.title, index: run.index, count: run.queue.length,
-      recordAttempt(passed) {
-        const pending = sessions.current[level.id]
-        if (!pending || pending.index !== run.index || pending.speedIndex !== run.speedIndex || pending.feedback) return 0
-        const xp = useProgress.getState().recordAttempt(signId, passed, !exercise.retry && !pending.practiceMissed)
-        sessions.current[level.id] = { ...pending, xp: pending.xp + xp,
-          answered: pending.answered + 1, correct: pending.correct + Number(passed),
-          practiceMissed: !passed, feedback: passed ? { passed: true, fromCamera: true } : null }
-        return xp
-      },
-    }))
+  function recordVerdict({ passed }) {
+    const xp = useProgress.getState().recordAttempt(signId, passed, !exercise.retry && !run.practiceMissed)
+    save({ ...run, xp: run.xp + xp, answered: run.answered + 1,
+      correct: run.correct + Number(passed), practiceMissed: !passed })
+    return xp
   }
 
-  useEffect(() => {
-    if (feedback?.fromCamera && sessions.current[level.id]?.feedback?.fromCamera) advance()
-  }, [feedback])
+  function skipSign() {
+    const another = isSpeed && run.speedIndex + 1 < exercise.signIds.length
+    move({ ...run, answered: run.answered + Number(!run.practiceMissed),
+      index: run.index + Number(!another), speedIndex: another ? run.speedIndex + 1 : 0 }, another)
+  }
 
   function continueCourse() {
     const next = levels[levels.findIndex(item => item.id === level.id) + 1]
@@ -199,19 +207,29 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
       <span>{result ? 'Finished' : `${run.index + 1} / ${run.queue.length}`}</span>
     </header>
     {result ? <Results result={result} onContinue={continueCourse} onRetry={retry} /> :
-      <GlassCard as="section" className="exercise-panel">
+      <GlassCard as="section" className="exercise-panel" data-copy={exercise.type === 'copy' && !review && !feedback}>
         <div className="exercise-top">
           <p className="level-eyebrow">{level.title}{completed ? ' · Practice' : ''}{exercise.retry ? ' · Retry' : ''}</p>
           {isSpeed && <SpeedClock key={`${round}-${run.index}`} total={exercise.signIds.length * SPEED_SECONDS_PER_SIGN}
-            existing={run.speedRemaining} active={!feedback} saveTime={saveSpeedTime} expire={expire} />}
+            existing={run.speedRemaining} active={!feedback && !review && camera.status === 'live'
+              && ['ready', 'tracking'].includes(signingState)} saveTime={saveSpeedTime} expire={expire} />}
         </div>
         <div className="exercise-title">
           <motion.span className="exercise-disc" layoutId={`level-disc-${level.id}`}><Hand size={25} strokeWidth={1.5}/></motion.span>
           <h1>{instructions[exercise.type]}</h1>
         </div>
-        <SignPreview sign={sign} hidden={!['watch', 'copy', 'recognize'].includes(exercise.type)} showName={exercise.type !== 'recognize'} />
         {['recall', 'speed'].includes(exercise.type) && <p className="exercise-word">{sign.name}</p>}
         {isSpeed && <p className="exercise-detail">Sign {run.speedIndex + 1} of {exercise.signIds.length}</p>}
+        <div className="signing-workspace">
+          <SignPreview sign={sign} hidden={!review && !['watch', 'copy', 'recognize'].includes(exercise.type)}
+            compact={exercise.type === 'copy' && !review} speed={review ? .5 : 1} showName={exercise.type !== 'recognize'} />
+          {hasCameraExercise && !feedback && (review
+            ? <PillButton variant="primary" onClick={() => { setSigningState('ready'); setReview(false) }}>Back to signing</PillButton>
+            : <Suspense fallback={<p role="status">Preparing the camera…</p>}>
+              <SigningAttempt key={`${run.index}-${run.speedIndex}`} signId={signId} onVerdict={recordVerdict}
+                onState={setSigningState} onAdvance={advance} onWatch={() => setReview(true)} onSkip={skipSign} />
+            </Suspense>)}
+        </div>
         {exercise.type === 'recognize' && <div className="answer-grid">
           {exercise.options.map(id => <motion.button key={id} className="learn-secondary" disabled={Boolean(feedback)}
             data-correct={feedback && id === signId ? true : undefined}
@@ -220,20 +238,12 @@ export default function LevelPlayer({ level, sessions, go, onPractice }) {
             onClick={() => answer(id === signId, id)}>{signs[id].name}</motion.button>)}
         </div>}
         {exercise.type === 'watch' && <button className="learn-primary" onClick={advance}>Continue</button>}
-        {hasCameraExercise && !feedback && <>
-          <p className="exercise-detail">Check your own attempt.</p>
-          <div className="player-actions">
-            <button className="learn-secondary" onClick={() => answer(false)}>Try again</button>
-            <button className="learn-primary" onClick={() => answer(true)}>Pass</button>
-          </div>
-        </>}
         {feedback && <div className="exercise-feedback" data-passed={feedback.passed}>
-          <Toast success={feedback.passed}>{feedback.timeout ? 'Time’s up. You’ll retry these signs at the end.'
+          <Toast success={feedback.passed}>{feedback.timeout ? (exercise.retry ? 'Time’s up.' : 'Time’s up. You’ll retry these signs at the end.')
             : feedback.passed ? 'Correct!' : exercise.type === 'recognize' ? `The answer is ${sign.name}. You’ll retry it at the end.`
               : 'You’ll retry this sign at the end.'}</Toast>
           <button className="learn-primary" onClick={() => feedback.timeout ? move({ ...run, index: run.index + 1, speedIndex: 0 }) : advance()}>Continue</button>
         </div>}
-        {hasCameraExercise && !feedback && <button className="practice-link" onClick={openCameraPractice}>Webcam practice</button>}
       </GlassCard>}
     <SignCredits />
   </main>
