@@ -74,7 +74,7 @@ function Results({ result, onContinue, onRetry }) {
   </GlassCard>
 }
 
-export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
+export default function LevelPlayer({ level, sessions, go, onCopyPractice, onComplete }) {
   const [run, setRun] = useState(() => sessions.current[level.id] ?? newRun(level))
   const [feedback, setFeedback] = useState(() => sessions.current[level.id]?.feedback ?? null)
   const [result, setResult] = useState(null)
@@ -129,6 +129,7 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
     if (summary) {
       setResult({ ...summary, xp: next.xp + summary.bonus })
       useMira.getState().show('celebrate', `/level/${level.id}`)
+      onComplete?.(summary)
     }
   }
 

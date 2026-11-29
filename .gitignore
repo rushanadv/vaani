@@ -1,3 +1,4 @@
 node_modules/
 dist/
+public/drive/
 .DS_Store

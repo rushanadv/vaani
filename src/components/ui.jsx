@@ -84,14 +84,14 @@ export function Toast({ children, success = true }) {
   return children && <div className="app-toast glass-card" role="status"><Icon size={16} aria-hidden="true" />{children}</div>
 }
 
-function Atmosphere() {
+function Atmosphere({ active = true }) {
   const [paused, setPaused] = useState(document.hidden)
   useEffect(() => {
     const update = () => setPaused(document.hidden)
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
   }, [])
-  return <div className="app-atmosphere" data-paused={paused} aria-hidden="true">
+  return <div className="app-atmosphere" data-paused={paused || !active} aria-hidden="true">
     <i className="light-rays" />
     {[0,1,2,3,4].map(i => <i className="ambient-petal" key={i} style={{ '--i': i }} />)}
     <i className="film-grain" />
@@ -112,16 +112,21 @@ export function AppShell({ path, go, children }) {
   const previous = useRef(xp)
   const [burst, setBurst] = useState(null)
   const intro = path === '/'
+  const drive = path === '/drive'
   const learn = path === '/learn'
   const header = useRef(null)
   useLayoutEffect(() => {
     const element = header.current
+    if (!element) {
+      document.documentElement.style.setProperty('--header-offset', '0px')
+      return
+    }
     const sync = () => document.documentElement.style.setProperty('--header-offset', `${intro ? 0 : element.offsetHeight}px`)
     const observer = new ResizeObserver(sync)
     observer.observe(element)
     sync()
     return () => observer.disconnect()
-  }, [intro])
+  }, [intro, drive])
   useEffect(() => {
     if (xp > previous.current && !reduced) setBurst(xp)
     previous.current = xp
@@ -134,8 +139,8 @@ export function AppShell({ path, go, children }) {
     else go(target)
   }
   return <div className="app-root" data-page={path}>
-    <Atmosphere />
-    <header ref={header} className={`app-top${intro ? ' app-top--intro' : ''}`}>
+    <Atmosphere active={!drive} />
+    {!drive && <header ref={header} className={`app-top${intro ? ' app-top--intro' : ''}`}>
       {!intro && <div className="depth-ruler" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={levels.length} aria-valuenow={completed}>
         <span>COURSE DEPTH <strong>{String(completed).padStart(2,'0')} / {levels.length}</strong></span>
         <i><b style={{ '--depth': completed / levels.length }} /></i>
@@ -160,7 +165,7 @@ export function AppShell({ path, go, children }) {
         </div>
         </>}
       </div>
-    </header>
+    </header>}
     <AnimatePresence mode="popLayout">
       <motion.div className="app-content" data-screen-path={path} key={path}
         initial={reduced ? false : { opacity: 0, y: 12, scale: 1.012, filter: 'blur(7px)' }}
@@ -168,8 +173,8 @@ export function AppShell({ path, go, children }) {
         exit={reduced ? undefined : { opacity: 0, scale: .99, transition: { duration: .24 } }}
         transition={{ duration: reduced ? 0 : .6, ease: CINEMATIC_EASE }}>{children}</motion.div>
     </AnimatePresence>
-    {camera.navigation && !intro && <HandNavigation camera={camera} path={path} />}
-    {!intro && path !== '/drive' && <footer className="app-tagline">Every hand has a voice</footer>}
-    <Mira path={path} />
+    {camera.navigation && !intro && !drive && <HandNavigation camera={camera} path={path} />}
+    {!intro && !drive && <footer className="app-tagline">Every hand has a voice</footer>}
+    {!drive && <Mira path={path} />}
   </div>
 }

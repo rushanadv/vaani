@@ -7,12 +7,18 @@ const CAMERA_OFF = { page: null, navigation: false, token: null }
 export function CameraSession({ path, children }) {
   const source = useRef(null)
   const [camera, setCamera] = useState(CAMERA_OFF)
-  const request = camera.navigation || camera.page === path ? camera.token : null
-  const tracking = useHandTracking(source, request, path === '/practice' || path.startsWith('/level/') || path === '/dev/checker')
+  const [driveLevelActive, setDriveLevelActive] = useState(false)
+  const isDrive = path === '/drive'
+  const request = (!isDrive && camera.navigation) || (camera.page === path && (!isDrive || driveLevelActive))
+    ? camera.token
+    : null
+  const needsBody = path === '/practice' || path.startsWith('/level/') || path === '/dev/checker' || (isDrive && driveLevelActive)
+  const tracking = useHandTracking(source, request, needsBody)
 
   useEffect(() => {
     setCamera(current => current.page && current.page !== path ? { ...current, page: null } : current)
-  }, [path])
+    if (!isDrive) setDriveLevelActive(false)
+  }, [path, isDrive])
 
   function startCamera() {
     setCamera(current => ({
@@ -33,8 +39,10 @@ export function CameraSession({ path, children }) {
   const stopCamera = useCallback(() => setCamera(CAMERA_OFF), [])
   const releasePageCamera = useCallback(() => setCamera(current => ({ ...current, page: null })), [])
 
-  return <CameraContext.Provider value={{ ...tracking, startCamera, stopCamera, releasePageCamera, toggleNavigation,
-    navigation: camera.navigation }}>
+  return <CameraContext.Provider value={{
+    ...tracking, startCamera, stopCamera, releasePageCamera, toggleNavigation,
+    setDriveLevelActive, navigation: camera.navigation,
+  }}>
     <video ref={source} muted playsInline aria-hidden="true" className="tracking-source" />
     {children}
   </CameraContext.Provider>

@@ -99,7 +99,7 @@ export default function App() {
     </Suspense>
   } else if (path === '/drive') {
     screen = <Suspense fallback={<p className="learn-loading">Loading Drive mode…</p>}>
-      <DrivingMode onBack={() => go('/learn')} />
+      <DrivingMode onBack={() => go('/learn')} sessions={sessions} go={go} />
     </Suspense>
   } else if (import.meta.env.DEV && path === '/dev/checker') {
     screen = <Suspense fallback={<p className="learn-loading">Loading checker lab…</p>}><CheckerLab /></Suspense>

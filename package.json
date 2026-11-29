@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build:drive": "(test -d drive-game/node_modules || npm --prefix drive-game install) && npm --prefix drive-game run build",
+    "build": "npm run build:drive && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,145 +1,210 @@
-// Driving actions adapted from folio-2025 Inputs/Keyboard.js and Player.js (MIT).
-import { Component, useEffect, useRef, useState } from 'react'
-import DriveScene from './DriveScene.jsx'
-import RAPIER from '@dimforge/rapier3d-compat'
-import { createVehicle } from './vehicle.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, RotateCcw } from 'lucide-react'
+import { levels } from '../data/curriculum.js'
+import { useCameraSession } from '../CameraSession.jsx'
+import { CINEMATIC_EASE, PillButton } from '../components/ui.jsx'
+import LevelPlayer from '../learn/LevelPlayer.jsx'
 import './driving.css'
 
-const KEYS = {
-  KeyW: 'gas', ArrowUp: 'gas', KeyS: 'reverse', ArrowDown: 'reverse',
-  KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  KeyB: 'brake', ControlLeft: 'brake', ShiftLeft: 'boost', ShiftRight: 'boost',
+function isAllowedOrigin(origin) {
+  if (!origin) return false
+  if (origin === window.location.origin) return true
+  return import.meta.env.DEV && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
 }
 
-function useDrivingInput() {
-  const input = useRef(null)
-  if (!input.current) {
-    const held = new Map()
-    input.current = {
-      held, recover: false,
-      read() {
-        const actions = new Set(held.values())
-        return {
-          throttle: Number(actions.has('gas')) - Number(actions.has('reverse')),
-          steering: Number(actions.has('left')) - Number(actions.has('right')),
-          brake: actions.has('brake'), boost: actions.has('boost'),
-        }
-      },
-    }
-  }
-  useEffect(() => {
-    const state = input.current
-    function keyDown(event) {
-      if (event.metaKey || event.altKey || event.target.closest?.('input, textarea, [contenteditable]')) return
-      if (!KEYS[event.code] && event.code !== 'KeyR') return
-      event.preventDefault()
-      if (event.code === 'KeyR') {
-        if (!event.repeat) state.recover = true
-      } else state.held.set(event.code, KEYS[event.code])
-    }
-    const keyUp = event => state.held.delete(event.code)
-    const clear = () => state.held.clear()
-    window.addEventListener('keydown', keyDown)
-    window.addEventListener('keyup', keyUp)
-    window.addEventListener('blur', clear)
-    document.addEventListener('visibilitychange', clear)
-    return () => {
-      window.removeEventListener('keydown', keyDown)
-      window.removeEventListener('keyup', keyUp)
-      window.removeEventListener('blur', clear)
-      document.removeEventListener('visibilitychange', clear)
-    }
+export default function DrivingMode({ onBack, sessions, go }) {
+  const iframeRef = useRef(null)
+  const localSessions = useRef({})
+  const activeSessions = sessions ?? localSessions
+  const camera = useCameraSession()
+  const reduced = useReducedMotion()
+
+  const [activeLevel, setActiveLevel] = useState(null)
+  const [flashVisible, setFlashVisible] = useState(false)
+  const [overlayKey, setOverlayKey] = useState(0)
+  const passedRef = useRef(false)
+  const flashTimerRef = useRef(null)
+  const iframeSrc = `${import.meta.env.BASE_URL}drive/index.html`
+
+  const postToGame = useCallback((message) => {
+    const win = iframeRef.current?.contentWindow
+    if (!win) return
+    win.postMessage(message, window.location.origin)
   }, [])
-  return input
-}
 
-function TouchButton({ action, input, children }) {
-  const release = event => {
-    input.current.held.delete(event.pointerId)
-    delete event.currentTarget.dataset.held
-  }
-  return <button type="button" tabIndex={-1} aria-label={action}
-    onPointerDown={event => {
-      if (event.button !== 0) return
-      event.preventDefault()
-      event.currentTarget.setPointerCapture(event.pointerId)
-      event.currentTarget.dataset.held = 'true'
-      input.current.held.set(event.pointerId, action)
-    }}
-    onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
-    {children}
-  </button>
-}
-
-class DriveBoundary extends Component {
-  state = { failed: false }
-
-  static getDerivedStateFromError() { return { failed: true } }
-
-  render() {
-    return this.state.failed
-      ? <p className="drive-fallback">3D could not start. Go back to Learn to open the lessons.</p>
-      : this.props.children
-  }
-}
-
-let rapierReady
-let showedHint = false
-
-export default function DrivingMode({ onBack }) {
-  const [car, setCar] = useState(null)
-  const [failed, setFailed] = useState(false)
-  const input = useDrivingInput()
-  const [showHint, setShowHint] = useState(!showedHint)
-  useEffect(() => {
-    if (!showHint) return
-    const dismiss = () => { showedHint = true; setShowHint(false) }
-    const timer = window.setTimeout(dismiss, 6500)
-    window.addEventListener('keydown', dismiss, { once: true })
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('keydown', dismiss)
+  const closeOverlay = useCallback((passed) => {
+    if (!activeLevel) return
+    const finishedId = activeLevel.id
+    camera.releasePageCamera()
+    camera.setDriveLevelActive?.(false)
+    setActiveLevel(null)
+    setFlashVisible(false)
+    if (flashTimerRef.current) {
+      window.clearTimeout(flashTimerRef.current)
+      flashTimerRef.current = null
     }
-  }, [showHint])
+
+    postToGame({
+      type: 'vaani-level-done',
+      levelId: finishedId,
+      passed: Boolean(passed),
+    })
+
+    window.setTimeout(() => {
+      iframeRef.current?.contentWindow?.focus()
+    }, 60)
+  }, [activeLevel, camera, postToGame])
+
   useEffect(() => {
-    let disposed = false
-    let vehicle
-    rapierReady ??= RAPIER.init()
-    rapierReady.then(() => {
-      if (disposed) return
-      vehicle = createVehicle(RAPIER)
-      setCar(vehicle)
-    }).catch(() => { if (!disposed) setFailed(true) })
     return () => {
-      disposed = true
-      if (vehicle) {
-        vehicle.world.removeVehicleController(vehicle.controller)
-        vehicle.world.free()
+      camera.releasePageCamera()
+      camera.setDriveLevelActive?.(false)
+      if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current)
+    }
+  }, [camera.releasePageCamera, camera.setDriveLevelActive])
+
+  useEffect(() => {
+    function handleMessage(event) {
+      if (!isAllowedOrigin(event.origin)) return
+      if (event.source !== iframeRef.current?.contentWindow) return
+      const data = event.data
+      if (!data || typeof data !== 'object') return
+
+      if (data.type === 'vaani-drive-checkpoint') {
+        const level = levels.find(item => item.id === data.levelId)
+        if (!level) return
+
+        postToGame({ type: 'vaani-drive-pause' })
+        passedRef.current = false
+        camera.setDriveLevelActive?.(true)
+        setOverlayKey(k => k + 1)
+
+        if (reduced) {
+          setActiveLevel(level)
+        } else {
+          setFlashVisible(true)
+          if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current)
+          flashTimerRef.current = window.setTimeout(() => {
+            setActiveLevel(level)
+            flashTimerRef.current = window.setTimeout(() => {
+              setFlashVisible(false)
+            }, 220)
+          }, 180)
+        }
+      } else if (data.type === 'vaani-drive-navigate') {
+        const target = typeof data.path === 'string' && data.path.startsWith('/') ? data.path : '/learn'
+        if (go) go(target)
+        else onBack()
       }
     }
-  }, [])
-  return <main className="drive">
-    <section className="drive-stage" aria-label="Coastal driving world">
-      {car && <DriveBoundary>
-        <DriveScene car={car} input={input} />
-      </DriveBoundary>}
-      {failed && <p className="drive-fallback">Driving could not start. Go back to Learn to open the lessons.</p>}
-      <nav className="drive-nav" aria-label="Learn navigation">
-        <button type="button" onClick={onBack}>Back to Learn</button>
-        <button type="button" onClick={() => { input.current.recover = true }}>Recover <span className="drive-key">R</span></button>
-      </nav>
-      {showHint && <p className="drive-hint"><span className="drive-key">WASD / arrows · B to brake · R to recover</span><span className="drive-touch-hint">Hold Drive and steer · Brake to stop</span></p>}
-      <div className="drive-touch" aria-label="Touch driving controls">
-        <div className="drive-steering">
-          <TouchButton action="left" input={input}>←</TouchButton>
-          <TouchButton action="right" input={input}>→</TouchButton>
-        </div>
-        <div className="drive-pedals">
-          <TouchButton action="reverse" input={input}>Reverse</TouchButton>
-          <TouchButton action="brake" input={input}>Brake</TouchButton>
-          <TouchButton action="gas" input={input}>Drive</TouchButton>
-        </div>
-      </div>
-    </section>
-  </main>
+
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [camera, go, onBack, postToGame, reduced])
+
+  useEffect(() => {
+    if (!activeLevel) return
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeOverlay(passedRef.current)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeLevel, closeOverlay])
+
+  function handleOverlayGo(target) {
+    // Only navigate out if user completed or explicitly clicked Exit inside LevelPlayer
+    closeOverlay(passedRef.current)
+    void target
+  }
+
+  function handleResetRoadTrip() {
+    if (activeLevel) {
+      camera.releasePageCamera()
+      camera.setDriveLevelActive?.(false)
+      setActiveLevel(null)
+    }
+    postToGame({ type: 'vaani-drive-reset' })
+    iframeRef.current?.contentWindow?.focus()
+  }
+
+  return (
+    <main className="drive-shell" aria-label="Vaani Road Trip driving world">
+      <iframe
+        ref={iframeRef}
+        className="drive-iframe"
+        src={iframeSrc}
+        title="Vaani Road Trip — 3D Driving Experience"
+        allow="autoplay"
+        onLoad={() => iframeRef.current?.contentWindow?.focus()}
+      />
+
+      {!activeLevel && (
+        <>
+          <div className="drive-hud-top-left">
+            <PillButton className="drive-back-pill" onClick={onBack}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to Vaani
+            </PillButton>
+          </div>
+
+          <div className="drive-hud-top-right">
+            <PillButton className="drive-reset-pill" onClick={handleResetRoadTrip}>
+              <RotateCcw size={15} aria-hidden="true" />
+              Reset road trip
+            </PillButton>
+          </div>
+
+          <div className="drive-credit-badge">
+            Driving experience based on folio-2025 by Bruno Simon (MIT)
+          </div>
+        </>
+      )}
+
+      <AnimatePresence>
+        {flashVisible && (
+          <motion.div
+            key="drive-flash"
+            className="drive-light-flash"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.92 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {activeLevel && (
+          <motion.div
+            key={`overlay-${activeLevel.id}-${overlayKey}`}
+            className="drive-level-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeLevel.title} lesson`}
+            initial={reduced ? false : { opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, scale: 0.99 }}
+            transition={{ duration: reduced ? 0 : 0.34, ease: CINEMATIC_EASE }}
+          >
+            <div className="drive-level-scroll">
+              <LevelPlayer
+                key={`${activeLevel.id}-${overlayKey}`}
+                level={activeLevel}
+                sessions={activeSessions}
+                go={handleOverlayGo}
+                onComplete={() => {
+                  passedRef.current = true
+                }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
+  )
 }

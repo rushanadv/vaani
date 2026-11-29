@@ -25,6 +25,8 @@ export function SignCredits() {
   return <footer className="sign-credits">
     Sign videos: INCLUDE dataset (AI4Bharat, IIT Madras), CC BY 4.0. Hand models: PolyOne Studio (Sketchfab), CC BY.
     {' '}<a href={`${import.meta.env.BASE_URL}signs/raw/SOURCES.md`}>Video sources</a>
+    {' · '}Driving experience based on folio-2025 by Bruno Simon (MIT).
+    {' '}<a href={`${import.meta.env.BASE_URL}folio-2025-license.txt`}>License</a>
   </footer>
 }
 
