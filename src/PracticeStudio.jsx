@@ -6,7 +6,7 @@ import { GlassCard, PillButton, SectionTitle } from './components/ui.jsx'
 import { signs } from './data/curriculum.js'
 import { SignCredits, SyncedReplay } from './learn/SignPreview.jsx'
 import DemoAttempt from './checker/DemoAttempt.jsx'
-import { DEMO_SIGNS } from './checker/levelOne.js'
+import { RULE_SIGNS } from './checker/signParameters.js'
 import SigningAttempt from './checker/SigningAttempt.jsx'
 import { useProgress } from './state/progress.js'
 import { useMira } from './state/mira.js'
@@ -24,7 +24,7 @@ export default function PracticeStudio({ onBack, copyExercise }) {
   const [debug, setDebug] = useState(false)
   const reference = useRef(null)
   const sign = signs[signId]
-  const useDemoChecker = DEMO_SIGNS.includes(signId)
+  const useDemoChecker = RULE_SIGNS.includes(signId)
   const tracking = useCameraSession()
   const active = ['starting', 'loading', 'live'].includes(tracking.status)
   const busy = ['tracking', 'checking', 'success'].includes(state)

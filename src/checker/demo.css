@@ -16,3 +16,18 @@
 .demo-results { width: 100%; font-size: var(--type-sm); border-collapse: collapse; }
 .demo-results th, .demo-results td { padding: 6px; text-align: left; border-bottom: 1px solid #a3c7bd; }
 .demo-results caption { text-align: left; font-weight: 650; }
+.parameter-checks { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); list-style: none; gap: 7px; padding: 0; }
+.parameter-checks li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 7px; background: #edf6f2; border: 1px solid #a3c7bd; padding: 8px; border-radius: 10px; font-size: var(--type-sm); }
+.parameter-checks small { grid-column: 2; }
+.parameter-checks [data-check="match"], .parameter-checks [data-check="close"], .demo-results [data-check="match"],
+.demo-results [data-check="close"] { background: #d5f4e4; color: #175743; }
+.parameter-checks [data-check="wrong"], .demo-results [data-check="wrong"] { color: #833844; }
+.parameter-table { overflow-x: auto; margin-top: 10px; }
+.parameter-table th { color: var(--navy); }
+.rule-editor { margin-top: 16px; padding: 14px; border: 1px solid #a3c7bd; border-radius: 14px; }
+.rule-editor summary { cursor: pointer; font-weight: 650; }
+.rule-editor-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; margin-top: 12px; align-items: start; }
+.rule-editor video { width: 100%; border-radius: 12px; }
+.rule-editor fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 1px solid #a3c7bd; border-radius: 10px; margin-top: 8px; margin-bottom: 8px; }
+.rule-editor select { margin-inline-start: 5px; color: var(--navy); background: #f3faf6; border: 1px solid #8ebbb2; border-radius: 8px; padding: 5px; font: inherit; }
+@media(max-width:680px) { .rule-editor-grid { grid-template-columns: 1fr; } }

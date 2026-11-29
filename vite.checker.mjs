@@ -1,49 +1,50 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
-import { DEMO_SIGNS, validTemplate } from './src/checker/levelOne.js'
+import { describeRule, RULE_FIELDS, validRule } from './src/checker/signRules.js'
 
-export function checkerReferences() {
+export function checkerRules() {
   return {
-    name: 'checker-references',
+    name: 'checker-rules',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__checker/reference', async (request, response) => {
-        const reply = (status, payload) => {
-          response.writeHead(status, { 'Content-Type': 'application/json' })
+      server.middlewares.use('/__checker/rule', async (request,response) => {
+        const reply = (status,payload) => {
+          response.writeHead(status,{'Content-Type':'application/json'})
           response.end(JSON.stringify(payload))
         }
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
-        const origin = request.headers.origin
+        const local = ['127.0.0.1','::1','::ffff:127.0.0.1']
         const host = request.headers.host
-        if (request.method !== 'POST' || request.headers['content-type'] !== 'application/json' ||
+        const origin = request.headers.origin
+        if (request.method!=='POST' || request.headers['content-type']!=='application/json' ||
           !local.includes(request.socket.remoteAddress) ||
           !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host ?? '') ||
-          ![ `http://${host}`, `https://${host}` ].includes(origin)) {
-          return reply(403, { error: 'Saving references requires the local Vite dev server.' })
+          ![`http://${host}`,`https://${host}`].includes(origin)) {
+          return reply(403,{error:'Saving rules requires the local Vite dev server.'})
         }
+        let temporary
         try {
           let body = ''
           for await (const chunk of request) {
             body += chunk
-            if (body.length > 60000) { reply(413, { error: 'Reference too large.' }); return }
+            if (body.length>16000) return reply(413,{error:'Rule data is too large.'})
           }
-          const { signId, frames } = JSON.parse(body)
-          if (!DEMO_SIGNS.includes(signId) || !validTemplate(frames)) return reply(400, { error: 'Invalid reference features.' })
-          const root = resolve(server.config.publicDir, 'signs/my-refs', signId)
-          await mkdir(root, { recursive: true })
-          for (let n = 1; n <= 3; n++) {
-            try {
-              const relative = `signs/my-refs/${signId}/${n}.json`
-              await writeFile(resolve(root, `${n}.json`), JSON.stringify({ signId, frames })+'\n', { flag: 'wx' })
-              return reply(201, { path: relative })
-            } catch (error) {
-              if (error.code !== 'EEXIST') throw error
-            }
-          }
-          return reply(409, { error: 'All three reference slots are filled.' })
+          const draft = JSON.parse(body)
+          if (!validRule(draft)) return reply(400,{error:'Invalid sign rule.'})
+          const file = resolve(server.config.publicDir,'signs/rules',`${draft.signId}.json`)
+          const original = JSON.parse(await readFile(file,'utf8'))
+          const fields = hand => Object.fromEntries(Object.keys(RULE_FIELDS).map(key=>[key,hand[key]]))
+          const rule = { signId:draft.signId,status:'confirmed',useTakeVariants:draft.useTakeVariants,hands:draft.hands,dominant:fields(draft.dominant),
+            ...(draft.hands==='both' && {other:fields(draft.other)}), takes:original.takes }
+          rule.summary = describeRule(rule)
+          temporary = file+'.'+randomUUID()+'.tmp'
+          await writeFile(temporary,JSON.stringify(rule,null,2)+'\n',{flag:'wx'})
+          await rename(temporary,file)
+          reply(200,rule)
         } catch (error) {
-          server.config.logger.error(`Checker reference save failed: ${error.message}`)
-          return reply(400, { error: 'Could not save reference JSON.' })
+          if (temporary) await rm(temporary,{force:true}).catch(()=>{})
+          server.config.logger.error(`Could not save sign rule: ${error.message}`)
+          reply(400,{error:'Could not save sign rule.'})
         }
       })
     },

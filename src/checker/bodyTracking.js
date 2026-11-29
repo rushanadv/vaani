@@ -1,6 +1,6 @@
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm'
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task'
-const JOINTS = [11,12,23,24]
+const JOINTS = [11,12,23,24,0,15,16]
 
 export async function createBodyTracker() {
   const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision')

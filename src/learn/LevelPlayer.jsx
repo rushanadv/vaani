@@ -6,7 +6,7 @@ import { useMira } from '../state/mira.js'
 import { CountUp, GlassCard, PillButton, Ring, Toast } from '../components/ui.jsx'
 import { ArrowLeft, Hand, Star, Trophy } from 'lucide-react'
 import { useCameraSession } from '../CameraSession.jsx'
-import { DEMO_SIGNS } from '../checker/levelOne.js'
+import { RULE_SIGNS } from '../checker/signParameters.js'
 import SignPreview, { preloadReplays, SignCredits } from './SignPreview.jsx'
 
 const loadSigning = () => import('../checker/SigningAttempt.jsx')
@@ -98,8 +98,9 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
   const sign = signs[signId]
   const isSpeed = exercise?.type === 'speed'
   const isCopy = exercise?.type === 'copy'
-  const liveCopy = isCopy && DEMO_SIGNS.includes(signId)
+  const liveCopy = isCopy && RULE_SIGNS.includes(signId)
   const hasInlineAttempt = ['recall', 'speed'].includes(exercise?.type)
+  const liveRule = liveCopy || (hasInlineAttempt && RULE_SIGNS.includes(signId))
   const completed = useProgress(state => state.levels[level.id].status === 'completed')
 
   function save(next) {
@@ -239,7 +240,7 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
           <p className="level-eyebrow">{level.title}{completed ? ' · Practice' : ''}{exercise.retry ? ' · Retry' : ''}</p>
           {isSpeed && <SpeedClock key={`${round}-${run.index}`} total={exercise.signIds.length * SPEED_SECONDS_PER_SIGN}
             existing={run.speedRemaining} active={!feedback && !review && camera.status === 'live'
-              && ['ready', 'tracking'].includes(signingState)} saveTime={saveSpeedTime} expire={expire} />}
+              && (['ready', 'tracking'].includes(signingState) || (liveRule && signingState === 'fail'))} saveTime={saveSpeedTime} expire={expire} />}
         </div>
         <div className="exercise-title">
           <motion.span className="exercise-disc" layoutId={`level-disc-${level.id}`}><Hand size={25} strokeWidth={1.5}/></motion.span>
@@ -251,13 +252,17 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
           {liveCopy && !feedback && <>
             <p className="sign-name">{sign.name}</p>
             <Suspense fallback={<p role="status">Preparing the checker…</p>}>
-              <DemoAttempt key={run.index} signId={signId} allowReference
+              <DemoAttempt key={run.index} signId={signId}
                 onPass={() => recordVerdict({ passed: true })} onAdvance={advance} />
             </Suspense>
           </>}
           <SignPreview sign={sign} hidden={!review && !['watch', 'copy', 'recognize'].includes(exercise.type)}
             speed={review ? .5 : 1} showName={!liveCopy && exercise.type !== 'recognize'} />
-          {hasInlineAttempt && !feedback && (review
+          {hasInlineAttempt && liveRule && !feedback && <Suspense fallback={<p role="status">Preparing the checker…</p>}>
+            <DemoAttempt key={`${run.index}-${run.speedIndex}`} signId={signId} auto
+              onPass={() => recordVerdict({ passed: true })} onAdvance={advance} onState={setSigningState} />
+          </Suspense>}
+          {hasInlineAttempt && !liveRule && !feedback && (review
             ? <PillButton variant="primary" onClick={() => { setSigningState('ready'); setReview(false) }}>Back to signing</PillButton>
             : <Suspense fallback={<p role="status">Preparing the camera…</p>}>
               <SigningAttempt key={`${run.index}-${run.speedIndex}`} signId={signId} onVerdict={recordVerdict}

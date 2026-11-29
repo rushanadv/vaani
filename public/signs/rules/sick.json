@@ -14,7 +14,7 @@
     "handshape": "OTHER",
     "start": "STOMACH",
     "end": "STOMACH",
-    "movement": "TOWARD_CAMERA",
+    "movement": "UP",
     "palm": "TOWARD_BODY"
   },
   "takes": [
@@ -32,7 +32,7 @@
         "handshape": "OTHER",
         "start": "STOMACH",
         "end": "STOMACH",
-        "movement": "TOWARD_CAMERA",
+        "movement": "UP",
         "palm": "TOWARD_BODY"
       }
     },
@@ -50,7 +50,7 @@
         "handshape": "OTHER",
         "start": "STOMACH",
         "end": "CHEST",
-        "movement": "TOWARD_CAMERA",
+        "movement": "UP",
         "palm": "TOWARD_BODY"
       }
     },
@@ -73,5 +73,5 @@
       }
     }
   ],
-  "summary": "Two hands. Dominant: open, face to face, up, palm toward body. Other: other, stomach to stomach, toward camera, palm toward body."
+  "summary": "Two hands. Dominant: open, face to face, up, palm toward body. Other: other, stomach to stomach, up, palm toward body."
 }

@@ -51,6 +51,7 @@ export function useHandTracking(videoRef, request, needsBody) {
     const video = videoRef.current
     const filter = createPoseFilter()
     const filterBody = createBodyFilter()
+    const filterBodyWorld = createBodyFilter(1000)
     let routed = {}
     let cancelled = false
     let stream = null
@@ -115,7 +116,8 @@ export function useHandTracking(videoRef, request, needsBody) {
         recordRate(metricsRef.current.latency ??= {}, receivedMs, receivedMs - now)
         recordRate(metricsRef.current.inference, performance.now(), inferenceMs)
         if (body) bodyRef.current = { ...body, receivedMs, aspect: videoAspect,
-          filteredBody: demoTrackingRef.current ? filterBody(body.body, receivedMs) : body.body }
+          filteredBody: demoTrackingRef.current ? filterBody(body.body, receivedMs) : body.body,
+          filteredBodyWorld: demoTrackingRef.current ? filterBodyWorld(body.bodyWorld, receivedMs) : body.bodyWorld }
         else if (bodyError) bodyRef.current = { error: bodyError }
         else if (!demoTrackingRef.current || receivedMs - (bodyRef.current?.receivedMs ?? -Infinity) > 300) bodyRef.current = null
 

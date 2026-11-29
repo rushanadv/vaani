@@ -133,7 +133,7 @@ export function extractMovement(path) {
   const reversals = moves.slice(1).filter((step,i)=>step*moves[i]<0).length
   if ((reversals >= 2 && spanXY[axis] > .15 && travel > .28) ||
       (reversals >= 1 && spanXY[axis] > .30 && Math.abs(delta[axis]) < spanXY[axis]*.40)) return 'REPEATED_TAP'
-  if (delta[2] > .15 && delta[2] > Math.hypot(delta[0],delta[1])*1.18) return 'TOWARD_CAMERA'
+  if (delta[2] > .18 && Math.hypot(delta[0],delta[1]) < MIN_WRIST_TRAVEL) return 'TOWARD_CAMERA'
   if (Math.hypot(delta[0],delta[1]) < MIN_WRIST_TRAVEL) return 'STILL'
   if (Math.abs(delta[0]) > Math.abs(delta[1])*1.07) return 'SIDEWAYS'
   return delta[1] < 0 ? 'UP' : 'DOWN'
