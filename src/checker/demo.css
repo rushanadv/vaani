@@ -1,0 +1,18 @@
+.demo-attempt { margin-block: 1rem; }
+.demo-webcam { position: relative; overflow: hidden; aspect-ratio: 16/9; background: #1c2634; border-radius: 16px; display: grid; place-items: center; color: #e7f7f0; }
+.demo-webcam video, .demo-webcam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+.demo-webcam canvas { pointer-events: none; }
+.demo-verdict { margin-block: 10px; font-weight: 650; color: var(--navy); }
+.demo-controls { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.demo-controls select { margin-inline-start: 5px; color: var(--navy); background: #f3faf6; border: 1px solid #8ebbb2; border-radius: 8px; padding: 5px; font: inherit; }
+.demo-debug { margin-top: 12px; border: 1px solid #a3c7bd; background: #eef7f3; border-radius: 12px; padding: 12px; font-size: var(--type-sm); overflow-wrap: anywhere; }
+.demo-debug dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap: 8px; margin: 0; }
+.demo-debug dt { font-weight: 650; }
+.demo-debug dd { margin: 0; }
+.demo-debug small { display: block; }
+.demo-debug svg { display: block; width: min(100%,240px); height: 42px; margin-top: 10px; }
+.demo-3d { position: relative; min-height: 260px; }
+.demo-3d .practice-hands { position: absolute; inset: 0; }
+.demo-results { width: 100%; font-size: var(--type-sm); border-collapse: collapse; }
+.demo-results th, .demo-results td { padding: 6px; text-align: left; border-bottom: 1px solid #a3c7bd; }
+.demo-results caption { text-align: left; font-weight: 650; }

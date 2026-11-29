@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPoseFilter } from './practiceTracking.js'
+import { createBodyFilter, createPoseFilter } from './practiceTracking.js'
 import { resolveHands } from './handIdentity.js'
 import { createMainInference, createWorkerInference } from './handInference.js'
 const CAMERA_SETTINGS = {
@@ -38,6 +38,7 @@ export function useHandTracking(videoRef, request, needsBody) {
   const bodyEnabled = useRef(needsBody)
   bodyEnabled.current = needsBody
   const bodyRef = useRef(null)
+  const demoTrackingRef = useRef(false)
   const routedRef = useRef({})
   const handsRef = useRef({})
   const metricsRef = useRef({ render: {}, inference: {}, mode: null })
@@ -49,6 +50,7 @@ export function useHandTracking(videoRef, request, needsBody) {
     if (!request) return
     const video = videoRef.current
     const filter = createPoseFilter()
+    const filterBody = createBodyFilter()
     let routed = {}
     let cancelled = false
     let stream = null
@@ -100,24 +102,30 @@ export function useHandTracking(videoRef, request, needsBody) {
       lastVideoTime = videoTime
       busy = true
       try {
-        const { result, body, bodyError, inferenceMs } = await inference.detect(video, now, bodyEnabled.current)
+        const bodyMode = bodyEnabled.current && (demoTrackingRef.current ? 'every-frame' : true)
+        const { result, body, bodyError, inferenceMs } = await inference.detect(video, now, bodyMode)
         if (abort.signal.aborted) return
         const receivedMs = performance.now()
         metricsRef.current.raw = result.landmarks.map((_, i) => result.handedness[i]?.[0] ? `${result.handedness[i][0].categoryName} ${Math.round(result.handedness[i][0].score * 100)}%` : '?')
         const videoAspect = video.videoWidth / video.videoHeight
-        routed = resolveHands(result, routed, now, receivedMs, Number.isFinite(videoAspect) && videoAspect > 0 ? videoAspect : undefined)
+        routed = resolveHands(result, routed, now, receivedMs,
+          Number.isFinite(videoAspect) && videoAspect > 0 ? videoAspect : undefined, demoTrackingRef.current ? .6 : undefined)
         routedRef.current = routed
         handsRef.current = filter(routed)
         recordRate(metricsRef.current.latency ??= {}, receivedMs, receivedMs - now)
         recordRate(metricsRef.current.inference, performance.now(), inferenceMs)
-        bodyRef.current = body ? { ...body, receivedMs, aspect: videoAspect } : bodyError ? { error: true } : null
+        if (body) bodyRef.current = { ...body, receivedMs, aspect: videoAspect,
+          filteredBody: demoTrackingRef.current ? filterBody(body.body, receivedMs) : body.body }
+        else if (bodyError) bodyRef.current = { error: bodyError }
+        else if (!demoTrackingRef.current || receivedMs - (bodyRef.current?.receivedMs ?? -Infinity) > 300) bodyRef.current = null
 
         if (!isLive) {
           isLive = true
           setSession({ request, status: 'live', stream })
         }
-      } catch {
+      } catch (error) {
         if (abort.signal.aborted) return
+        metricsRef.current.lastError = error.message
         if (inference?.mode !== 'worker') {
           fail('Hand tracking stopped. Try starting the camera again.')
           return
@@ -194,5 +202,5 @@ export function useHandTracking(videoRef, request, needsBody) {
 
   const current = session?.request === request ? session : null
   const status = request ? (current?.status || 'starting') : 'off'
-  return { handsRef, routedRef, bodyRef, metricsRef, recordRender, status, stream: current?.stream, message: current?.message }
+  return { handsRef, routedRef, bodyRef, metricsRef, demoTrackingRef, recordRender, status, stream: current?.stream, message: current?.message }
 }

@@ -9,12 +9,12 @@ const opposite = side => side === 'Right' ? 'Left' : 'Right'
 const validPoints = points => points?.length === 21 &&
   points.every(point => [point?.x, point?.y, point?.z].every(Number.isFinite))
 
-export function resolveHands(result, previous, now, receivedMs = now, videoAspect) {
+export function resolveHands(result, previous, now, receivedMs = now, videoAspect, minConfidence = MIN_HANDEDNESS) {
   const detections = result.worldLandmarks.slice(0, 2).flatMap((worldLandmarks, index) => {
     const imageLandmarks = result.landmarks[index]
     const wrist = imageLandmarks?.[0]
     const { categoryName: rawSide, score = 0 } = result.handedness[index]?.[0] ?? {}
-    if (!Number.isFinite(score) || score < MIN_HANDEDNESS || !validPoints(worldLandmarks) ||
+    if (!Number.isFinite(score) || score < minConfidence || !validPoints(worldLandmarks) ||
       !validPoints(imageLandmarks) || !HAND_SIDES.includes(rawSide)) return []
     return [{ worldLandmarks, imageLandmarks, wrist, rawSide, score, videoAspect, label: SWAP_HANDS ? opposite(rawSide) : rawSide }]
   })

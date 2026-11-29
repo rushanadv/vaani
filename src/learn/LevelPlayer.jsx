@@ -6,10 +6,12 @@ import { useMira } from '../state/mira.js'
 import { CountUp, GlassCard, PillButton, Ring, Toast } from '../components/ui.jsx'
 import { ArrowLeft, Hand, Star, Trophy } from 'lucide-react'
 import { useCameraSession } from '../CameraSession.jsx'
+import { DEMO_SIGNS } from '../checker/levelOne.js'
 import SignPreview, { preloadReplays, SignCredits } from './SignPreview.jsx'
 
 const loadSigning = () => import('../checker/SigningAttempt.jsx')
 const SigningAttempt = lazy(loadSigning)
+const DemoAttempt = lazy(() => import('../checker/DemoAttempt.jsx'))
 const SPEED_SECONDS_PER_SIGN = 10
 const instructions = {
   watch: 'Watch the sign',
@@ -96,6 +98,7 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
   const sign = signs[signId]
   const isSpeed = exercise?.type === 'speed'
   const isCopy = exercise?.type === 'copy'
+  const liveCopy = isCopy && DEMO_SIGNS.includes(signId)
   const hasInlineAttempt = ['recall', 'speed'].includes(exercise?.type)
   const completed = useProgress(state => state.levels[level.id].status === 'completed')
 
@@ -199,8 +202,8 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
   }
 
   useEffect(() => {
-    if (isCopy) camera.releasePageCamera()
-  }, [isCopy, camera.releasePageCamera])
+    if (isCopy && !liveCopy) camera.releasePageCamera()
+  }, [isCopy, liveCopy, camera.releasePageCamera])
 
   useEffect(() => {
     if (isCopy && feedback?.fromCopyPractice && sessions.current[level.id]?.feedback?.fromCopyPractice) advance()
@@ -245,8 +248,15 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
         {['recall', 'speed'].includes(exercise.type) && <p className="exercise-word">{sign.name}</p>}
         {isSpeed && <p className="exercise-detail">Sign {run.speedIndex + 1} of {exercise.signIds.length}</p>}
         <div className="signing-workspace">
+          {liveCopy && !feedback && <>
+            <p className="sign-name">{sign.name}</p>
+            <Suspense fallback={<p role="status">Preparing the checker…</p>}>
+              <DemoAttempt key={run.index} signId={signId} allowReference
+                onPass={() => recordVerdict({ passed: true })} onAdvance={advance} />
+            </Suspense>
+          </>}
           <SignPreview sign={sign} hidden={!review && !['watch', 'copy', 'recognize'].includes(exercise.type)}
-            speed={review ? .5 : 1} showName={exercise.type !== 'recognize'} />
+            speed={review ? .5 : 1} showName={!liveCopy && exercise.type !== 'recognize'} />
           {hasInlineAttempt && !feedback && (review
             ? <PillButton variant="primary" onClick={() => { setSigningState('ready'); setReview(false) }}>Back to signing</PillButton>
             : <Suspense fallback={<p role="status">Preparing the camera…</p>}>
@@ -262,7 +272,7 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
             onClick={() => answer(id === signId, id)}>{signs[id].name}</motion.button>)}
         </div>}
         {exercise.type === 'watch' && <button className="learn-primary" onClick={advance}>Continue</button>}
-        {isCopy && !feedback && <>
+        {isCopy && !liveCopy && !feedback && <>
           <p className="exercise-detail">Check your own attempt.</p>
           <div className="player-actions">
             <button className="learn-secondary" onClick={() => answer(false)}>Try again</button>
@@ -275,7 +285,7 @@ export default function LevelPlayer({ level, sessions, go, onCopyPractice }) {
               : 'You’ll retry this sign at the end.'}</Toast>
           <button className="learn-primary" onClick={() => feedback.timeout ? move({ ...run, index: run.index + 1, speedIndex: 0 }) : advance()}>Continue</button>
         </div>}
-        {isCopy && !feedback && <button className="practice-link" onClick={openCopyPractice}>Webcam practice</button>}
+        {isCopy && !liveCopy && !feedback && <button className="practice-link" onClick={openCopyPractice}>Webcam practice</button>}
       </GlassCard>}
     <SignCredits />
   </main>

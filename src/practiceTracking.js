@@ -25,6 +25,17 @@ function filterPoints(points, memory, dt, scale) {
   })
 }
 
+export function createBodyFilter() {
+  let memory = [], stamp = null
+  return (points, now) => {
+    if (stamp === null || now - stamp > 300) memory = []
+    const dt = stamp === null ? 1 / 30 : Math.max(.001, (now - stamp) / 1000)
+    stamp = now
+    return filterPoints(points.map(([x, y, z]) => ({ x, y, z })), memory, dt, 720)
+      .map(({ x, y, z }) => [x, y, z])
+  }
+}
+
 export function createPoseFilter() {
   const memory = {}
   return hands => {

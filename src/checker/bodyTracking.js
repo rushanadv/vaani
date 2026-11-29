@@ -15,8 +15,8 @@ export async function createBodyTracker() {
   })
   let last = -Infinity, current = null
   return {
-    sample(frame, timestamp) {
-      if (timestamp - last < 64) return current
+    sample(frame, timestamp, everyFrame) {
+      if (!everyFrame && timestamp - last < 64) return current
       last = timestamp
       const result = detector.detectForVideo(frame, timestamp)
       const pose = result.landmarks[0]

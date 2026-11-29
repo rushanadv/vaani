@@ -13,6 +13,7 @@ import { AppShell, GlassCard, PillButton } from './components/ui.jsx'
 
 const DrivingMode = lazy(() => import('./driving/DrivingMode.jsx'))
 const SignEditor = lazy(() => import('./learn/SignEditor.jsx'))
+const CheckerLab = lazy(() => import('./checker/DemoAttempt.jsx').then(module => ({ default: module.CheckerLab })))
 const PracticeStudio = lazy(() => import('./PracticeStudio.jsx'))
 const ReachIntro = lazy(() => import('./intro/ReachIntro.jsx'))
 
@@ -100,6 +101,8 @@ export default function App() {
     screen = <Suspense fallback={<p className="learn-loading">Loading Drive mode…</p>}>
       <DrivingMode onBack={() => go('/learn')} />
     </Suspense>
+  } else if (import.meta.env.DEV && path === '/dev/checker') {
+    screen = <Suspense fallback={<p className="learn-loading">Loading checker lab…</p>}><CheckerLab /></Suspense>
   } else if (path === '/practice') {
     const copy = history.state?.copyPracticeId === copyPractice.current?.id ? copyPractice.current : null
     screen = <Suspense fallback={<p className="learn-loading">Loading webcam practice…</p>}>

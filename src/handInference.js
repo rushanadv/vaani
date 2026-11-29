@@ -26,15 +26,15 @@ export async function createMainInference() {
       if (body && !bootBody) bootBody = createBodyTracker().then(value => {
         if (closed) value.close()
         else bodyTracker = value
-      }).catch(() => { bodyError = true })
+      }).catch(error => { bodyError = String(error) })
       const started = performance.now()
       const result = detector.detectForVideo(video, timestamp)
       let pose = null
       if (body && bodyTracker && !bodyError) {
         try {
-          pose = bodyTracker.sample(video, timestamp)
-        } catch {
-          bodyError = true
+          pose = bodyTracker.sample(video, timestamp, body === 'every-frame')
+        } catch (error) {
+          bodyError = String(error)
           bodyTracker.close()
           bodyTracker = null
         }

@@ -5,6 +5,8 @@ import { useCameraSession } from './CameraSession.jsx'
 import { GlassCard, PillButton, SectionTitle } from './components/ui.jsx'
 import { signs } from './data/curriculum.js'
 import { SignCredits, SyncedReplay } from './learn/SignPreview.jsx'
+import DemoAttempt from './checker/DemoAttempt.jsx'
+import { DEMO_SIGNS } from './checker/levelOne.js'
 import SigningAttempt from './checker/SigningAttempt.jsx'
 import { useProgress } from './state/progress.js'
 import { useMira } from './state/mira.js'
@@ -22,6 +24,7 @@ export default function PracticeStudio({ onBack, copyExercise }) {
   const [debug, setDebug] = useState(false)
   const reference = useRef(null)
   const sign = signs[signId]
+  const useDemoChecker = DEMO_SIGNS.includes(signId)
   const tracking = useCameraSession()
   const active = ['starting', 'loading', 'live'].includes(tracking.status)
   const busy = ['tracking', 'checking', 'success'].includes(state)
@@ -51,8 +54,8 @@ export default function PracticeStudio({ onBack, copyExercise }) {
         <SectionTitle title="Practice studio" />
       </div>
       <div className="practice-camera-controls">
-        {active && <PillButton onClick={stop}>Stop camera</PillButton>}
-        {import.meta.env.DEV && <PillButton aria-pressed={debug} onClick={() => setDebug(value => !value)}>Tracking debug</PillButton>}
+        {!useDemoChecker && active && <PillButton onClick={stop}>Stop camera</PillButton>}
+        {!useDemoChecker && import.meta.env.DEV && <PillButton aria-pressed={debug} onClick={() => setDebug(value => !value)}>Tracking debug</PillButton>}
       </div>
     </header>
 
@@ -81,7 +84,9 @@ export default function PracticeStudio({ onBack, copyExercise }) {
       </GlassCard>
 
       <section aria-label="Your live 3D hands">
-        {review ? <PillButton variant="primary" onClick={() => { setReview(false); playbackRate(1) }}>Back to signing</PillButton>
+        {useDemoChecker ? <DemoAttempt key={signId} signId={signId}
+          onPass={() => copyExercise ? copyExercise.recordAttempt(true) : useProgress.getState().recordAttempt(signId, true, true)}
+          onAdvance={copyExercise ? onBack : undefined} /> : review ? <PillButton variant="primary" onClick={() => { setReview(false); playbackRate(1) }}>Back to signing</PillButton>
           : <SigningAttempt key={`${signId}-${revision}`} signId={signId} auto={false} onState={setState}
             onVerdict={({ passed }, misses) => copyExercise
               ? copyExercise.recordAttempt(passed)
@@ -92,7 +97,7 @@ export default function PracticeStudio({ onBack, copyExercise }) {
               playbackRate(.5)
               setReview(true)
             }} />}
-        {debug && <TrackingDebug {...tracking} />}
+        {!useDemoChecker && debug && <TrackingDebug {...tracking} />}
       </section>
     </div>
     <SignCredits />
